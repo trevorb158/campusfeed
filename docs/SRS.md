@@ -2,6 +2,8 @@
 
 **CampusFeed: AI-Assisted Targeted College News Portal**
 
+> **Current product direction:** This version 1.1 SRS is the original baseline. The approved audience and neural-AI updates are recorded in [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md), which takes precedence where it conflicts with this document. Update the full SRS after the mentor reviews the direction.
+
 | Item | Detail |
 | --- | --- |
 | Document version | 1.1 (requirements confirmed with project owner) |

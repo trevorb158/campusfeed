@@ -1,0 +1,126 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="CampusFeed home">CampusFeed <small>Student noticeboard</small></a>
+    <nav aria-label="Main navigation">
+      <a class="nav-link" href="#catalog">Campus catalogue</a>
+      <a class="nav-link" href="#delivery">How notices are targeted</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="page-heading">
+      <p class="kicker">College announcements</p>
+      <h1>Campus notices, organized for students.</h1>
+      <p class="intro">A college noticeboard where staff can direct information to the students it concerns. Approved audience rules will determine which notices appear in each student's feed.</p>
+    </section>
+
+    <section class="notice-examples" id="delivery" aria-label="Examples of notice audiences">
+      <article class="notice-example" aria-labelledby="targeted-example-title">
+        <div class="example-caption">
+          <p>Targeted notice</p>
+          <small>Illustrates selected audience fields</small>
+        </div>
+        <div class="example-content">
+          <h2 id="targeted-example-title">Hostel study briefing</h2>
+          <dl class="notice-meta">
+            <div><dt>Department</dt><dd>ICT</dd></div>
+            <div><dt>Study group</dt><dd>Diploma</dd></div>
+            <div><dt>Residence</dt><dd>Hostel residents</dd></div>
+          </dl>
+          <p class="example-note">AI will suggest audience labels from the notice text. Staff will review and approve them before publishing.</p>
+        </div>
+      </article>
+      <article class="notice-example" aria-labelledby="all-students-title">
+        <div class="example-caption">
+          <p>College-wide notice</p>
+          <small>No audience restrictions selected</small>
+        </div>
+        <div class="example-content">
+          <h2 id="all-students-title">College-wide orientation reminder</h2>
+          <span class="all-students-label">Audience: All students</span>
+          <p class="example-note">A notice with no audience restrictions is eligible for every student, regardless of department, study level, residence, or gender.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading">
+        <div>
+          <h2>Campus catalogue</h2>
+          <p class="section-description">Departments and study levels currently loaded from the backend.</p>
+        </div>
+        <button class="refresh-button" type="button" (click)="loadCatalog()" [disabled]="loading()">
+          Refresh data
+        </button>
+      </div>
+
+      @if (loading()) {
+        <div class="notice" role="status">Loading campus data…</div>
+      } @else if (errorMessage()) {
+        <div class="notice error" role="alert">
+          <span>{{ errorMessage() }}</span>
+          <button type="button" (click)="loadCatalog()">Try again</button>
+        </div>
+      } @else {
+        <div class="catalog-grid">
+          <article class="catalog-card">
+            <div class="card-heading">
+              <div><h3>Departments</h3><p>Available campus departments</p></div>
+              <span class="count">{{ departments().length }}</span>
+            </div>
+            <div class="department-list">
+              @for (department of departments(); track department.code) {
+                <div class="department-row">
+                  <span class="department-code">{{ department.code }}</span>
+                  <span>{{ department.name }}</span>
+                </div>
+              } @empty {
+                <p class="empty-state">No departments are available.</p>
+              }
+            </div>
+          </article>
+
+          <article class="catalog-card">
+            <div class="card-heading">
+              <div><h3>Study levels</h3><p>Grouped by programme type</p></div>
+              <span class="count">{{ levels().length }}</span>
+            </div>
+            <div class="level-groups">
+              <div class="level-group">
+                <h4>VETA</h4>
+                <div class="chip-row">
+                  @for (level of levelsFor('VETA'); track level.code) {
+                    <span class="level-chip">{{ level.displayName }}</span>
+                  }
+                </div>
+              </div>
+              <div class="level-group">
+                <h4>Diploma</h4>
+                <div class="chip-row">
+                  @for (level of levelsFor('DIPLOMA'); track level.code) {
+                    <span class="level-chip">{{ level.displayName }}</span>
+                  }
+                </div>
+              </div>
+              <div class="level-group">
+                <h4>Degree</h4>
+                <div class="chip-row">
+                  @for (level of levelsFor('DEGREE'); track level.code) {
+                    <span class="level-chip">{{ level.displayName }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      }
+    </section>
+
+    <section class="delivery-note">
+      <h2>How delivery will work</h2>
+      <p>Each selected audience field must match the student's profile. Leaving every field unrestricted makes the notice available to all students. The database-backed feed that enforces those rules has not been implemented yet.</p>
+    </section>
+  </main>
+
+  <footer><span>CampusFeed · College noticeboard project</span><span>Project progress, December 2026</span></footer>
+</div>

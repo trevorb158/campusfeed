@@ -1,5 +1,64 @@
 # CampusFeed
-AI-assisted targeted college news portal.
-Angular + Spring Boot + MySQL + FastAPI/scikit-learn + Docker.
 
-Docs: [SRS](docs/SRS.md)
+AI-assisted college news portal. Staff approve AI-suggested audiences; the backend delivers each published post only to students whose profiles match the approved audience.
+
+## Current phase
+
+Phase 1 connects the Spring Boot API, MySQL reference data, and a simple Angular presentation page. See [the project direction and mentor checkpoints](docs/PROJECT_DIRECTION.md) and the original [software requirements specification](docs/SRS.md).
+
+## Run the current foundation
+
+Requirements: Java 21, Node.js 24, npm, Docker Compose.
+
+1. From the project root, initialize local database credentials and start MySQL:
+
+   ```bash
+   ./scripts/init-env.sh
+   docker compose up -d mysql
+   ```
+
+2. In a second terminal, start the API:
+
+   ```bash
+   ./scripts/run-backend.sh
+   ```
+
+Flyway creates the reference tables and inserts roles, departments, and study levels on startup. It also applies the account/profile and post schema migration. Hibernate checks the schema against the Java entities. The setup script creates an ignored `.env` containing random database passwords and a random JWT signing key; do not commit `.env`.
+
+3. In a third terminal, install the frontend dependencies once and start Angular:
+
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
+
+   Open `http://localhost:4200`. The page loads the departments and levels from the live API. The metadata endpoints are `GET /api/meta/departments` and `GET /api/meta/levels`.
+
+The backend allows `http://localhost:4200` and `http://127.0.0.1:4200` by default. Set `FRONTEND_ORIGINS` to a comma-separated allowlist when serving the frontend from different origins.
+
+### Student account API
+
+- `POST /api/auth/register` creates a student account only; public registration cannot choose a staff role.
+- `POST /api/auth/login` returns a short-lived JWT bearer token.
+- `GET /api/auth/me` returns the authenticated account summary.
+- `GET /api/students/me/profile` reads the profile belonging to the token's student.
+- `PUT /api/students/me/profile` updates that student's profile. The server gets the account ID from the signed token, not from the request body.
+
+Passwords are stored with Spring Security's delegating password encoder (bcrypt by default). Student residence is self-declared in this version and is marked that way in the profile response. Send the login token on protected requests as `Authorization: Bearer <accessToken>`.
+
+If you already had a `.env` file before JWT support was added, add a fresh 32-byte base64 secret before starting the backend:
+
+```bash
+printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 32 | tr -d '\n')" >> .env
+```
+
+The JWT key must remain private. If it is lost, previously issued tokens stop working and users must log in again.
+
+## Project structure
+
+- `backend/`: Spring Boot API, JPA domain classes, and Flyway migrations.
+- `frontend/`: Angular application.
+- `ml-service/`: planned neural text-classification service.
+- `docs/`: requirements, product-direction addendum, and mentor checkpoints.
+- `scripts/`: environment setup and local run helpers.
