@@ -52,6 +52,9 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - Student profile endpoints use the account ID from the signed token. Profile updates cannot change the account role or registration number.
 - Spring Security requires `ROLE_STUDENT` for `/api/students/**`; the metadata API and registration/login routes remain public.
 - Passwords use Spring Security's delegating password encoder, which stores bcrypt hashes by default. A random 32-byte signing key is generated into the ignored `.env` file.
+- The Angular app now provides student registration, sign-in, profile viewing/editing, session restore, and sign-out. It adds the bearer token to protected API requests and keeps it in tab-scoped `sessionStorage`.
+- Registration loads department and study-level choices from the metadata API. Students can edit their name, department, study level, gender, and declared residence; email and registration number are read-only on the profile screen.
+- The account forms and navigation use a phone-first layout with large touch targets and server error messages. Local CORS defaults now include Angular's usual ports 4200 and 4201.
 
 ### Phone-first layout
 
@@ -67,6 +70,8 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - Reworked the student-facing page to use a mobile-first layout and added an all-student notice example.
 - Added the V2 account/profile and post/audience schema, JPA mappings, repository matcher, and feed service.
 - Added public student registration/login, signed access tokens, authenticated account lookup, and student profile read/update endpoints with role checks.
+- Connected those APIs to mobile-friendly student registration, login, and profile screens, including bearer-token handling and session restore.
+- Added local CORS support for the alternate Angular development port (4201), and fixed catalogue loading to finish correctly even when a successful API response is empty.
 - Updated the project direction notes and this living progress log as the backend phases advance.
 - Created this `documentation/PROJECT_PROGRESS.md` file as the living project log. No Word report was created for this update.
 
@@ -80,6 +85,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 | V2 accounts/profile/posts schema | Implemented | Migration applied to local MySQL; Hibernate validates mappings at startup. |
 | Exact feed matching | Started | Repository query/service exist; no authenticated HTTP feed endpoint yet. |
 | Student registration/login/profile APIs | Implemented | JWT bearer authentication and student-only route access; staff account administration remains. |
+| Student account frontend | Implemented | Register, sign in, restore tab session, view/edit profile, and sign out. |
 | Staff authoring and publishing | Not implemented | Needs role/scope validation and review before publish. |
 | Neural audience suggestions | Not implemented | Requires dataset, training/evaluation, inference service, and staff review UI. |
 | Student feed screen and staff workflow | Not implemented | Frontend is still a foundation/demo page. |
@@ -106,15 +112,14 @@ Useful source locations:
 ## 7. What remains
 
 1. Apply and verify Flyway V2 against the local MySQL database.
-2. Add the frontend login and student profile screens; connect them to the implemented APIs.
-3. Add staff account setup/admin, post creation/editing, and validate that staff may publish only within their allowed scope.
-4. Expose the existing feed matching service through an authenticated student feed endpoint; support pagination and post type filters as needed.
-5. Build the phone-sized student feed and staff publishing/review screens.
-6. Create and label a balanced audience dataset, including hard-negative examples and varied ways to write levels (for example “Level 4”, “Level Four”, “L4”).
-7. Train/evaluate the MLP classifier, report class-level metrics, and add the audience suggestion endpoint with a safe unavailable/low-confidence fallback.
-8. Connect AI suggestions to staff review; store accepted suggestions and edits so evaluation/override rates can be reported.
-9. Add automated checks for audience matching, all-student notices, role access, model evaluation, and the main user workflows.
-10. Prepare repeatable demo data, setup instructions, limitations, and a mentor presentation.
+2. Add staff account setup/admin, post creation/editing, and validate that staff may publish only within their allowed scope.
+3. Expose the existing feed matching service through an authenticated student feed endpoint; support pagination and post type filters as needed.
+4. Build the phone-sized student feed and staff publishing/review screens.
+5. Create and label a balanced audience dataset, including hard-negative examples and varied ways to write levels (for example “Level 4”, “Level Four”, “L4”).
+6. Train/evaluate the MLP classifier, report class-level metrics, and add the audience suggestion endpoint with a safe unavailable/low-confidence fallback.
+7. Connect AI suggestions to staff review; store accepted suggestions and edits so evaluation/override rates can be reported.
+8. Add automated checks for audience matching, all-student notices, role access, model evaluation, and the main user workflows.
+9. Prepare repeatable demo data, setup instructions, limitations, and a mentor presentation.
 
 ## 8. Working timeline to 11 January 2027
 
@@ -122,8 +127,8 @@ These are estimates; adjust them after mentor feedback and actual model/data res
 
 | Dates | Work | Demonstration goal |
 | --- | --- | --- |
-| 8–11 Dec | Review foundation, confirm audience fields, add the profile/post data layer, and revise the page for phones. | Explain exact targeting, all-student notices, and intended neural-AI role. |
-| 12–18 Dec | Apply V2 to MySQL, connect frontend login/profile screens, and refine role handling. | Log in as a student and show their saved audience profile. |
+| 8–11 Dec | Review foundation, confirm audience fields, add the profile/post data layer, revise the page for phones, and connect student accounts. | Explain exact targeting, all-student notices, neural-AI role, and show a student profile. |
+| 12–18 Dec | Refine role handling and begin staff accounts and scoped post authoring. | Log in as a student and show their saved audience profile. |
 | 19–25 Dec | Scoped staff post creation/editing and publishing; authenticated feed endpoint. | Publish a targeted notice; compare matching and non-matching student feeds. |
 | 26 Dec–1 Jan | Finish expiry/archive rules and build phone-first student feed and staff workflow. | Demonstrate end-to-end notice delivery, including an all-student notice. |
 | 2–6 Jan | Prepare labels, normalize level phrases, train and evaluate the MLP. | Show audience suggestions, confidence, and held-out evaluation metrics. |
@@ -134,19 +139,23 @@ These are estimates; adjust them after mentor feedback and actual model/data res
 
 - Angular production build succeeded after the mobile-first redesign. A 375px-wide phone preview showed both notice examples without horizontal page overflow.
 - Backend Maven compile and Spring Boot startup succeeded after the V2, security, authentication, and profile API additions. V2 applied to local MySQL and Hibernate validated the schema.
+- Angular production build succeeded with the new student account screens and HTTP interceptor.
 - `git diff --check` reported no whitespace errors.
 - No automated tests were run. The local database migration and application startup were checked, but endpoint behavior still needs automated coverage.
-- The local browser preview showed the new layout, but the catalogue displayed the API error state while the backend was stopped.
+- Browser preview showed the registration form. The API was not available on the preview's configured port during this check, so department/level options and live account submissions could not be verified in the browser.
 
 For the next mentor discussion, ask them to confirm: (1) the all-student/no-restriction behavior, (2) whether residence is student-declared or staff-verified for the demo, (3) whether a post can target a specific level or a whole VETA/Diploma/Degree category, and (4) whether TF-IDF + MLPClassifier satisfies the intelligence-systems requirement.
 
 ## 10. Learning focus for the next coding step
 
-Study these concepts while reviewing the authentication and profile APIs:
+Study these concepts while reviewing the account flow:
 
-- SQL foreign keys, unique constraints, and `CHECK` constraints.
-- JPA `@ManyToOne` relationships and enum persistence.
-- Authentication versus authorization: how the backend identifies a student and then checks their role.
-- Why the server must use the authenticated student's profile instead of accepting a student ID from the client.
+- Angular template-driven forms, `[(ngModel)]`, and why each form control needs a unique `name`.
+- How an HTTP interceptor adds a bearer token to protected requests.
+- What `sessionStorage` does and why the demo signs a student out when the browser tab closes.
+- CORS: why the backend must allow the exact local frontend origin and port.
+- Authentication versus authorization: how the backend identifies a student and checks their role.
+
+Next, learn staff roles and server-side authorization before we build post creation. The browser must never decide which student IDs or staff permissions are valid.
 
 See the phase-one video links and mentor checkpoints in `docs/PROJECT_DIRECTION.md`. We will add focused learning links for the next phase as we begin it.

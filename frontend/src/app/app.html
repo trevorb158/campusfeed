@@ -2,125 +2,118 @@
   <header class="topbar">
     <a class="brand" href="#top" aria-label="CampusFeed home">CampusFeed <small>Student noticeboard</small></a>
     <nav aria-label="Main navigation">
-      <a class="nav-link" href="#catalog">Campus catalogue</a>
-      <a class="nav-link" href="#delivery">How notices are targeted</a>
+      @if (view() === 'home') {
+        <a class="nav-link" href="#catalog">Campus catalogue</a>
+        <a class="nav-link" href="#delivery">How notices are targeted</a>
+      }
+      @if (view() === 'profile') {
+        <span class="nav-link">{{ profile()?.fullName }}</span>
+        <button class="nav-link nav-button" type="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <button class="nav-link nav-button" type="button" (click)="open('login')">Sign in</button>
+        <button class="nav-link nav-button" type="button" (click)="open('register')">Create student account</button>
+      }
     </nav>
   </header>
 
   <main id="top">
-    <section class="page-heading">
-      <p class="kicker">College announcements</p>
-      <h1>Campus notices, organized for students.</h1>
-      <p class="intro">A college noticeboard where staff can direct information to the students it concerns. Approved audience rules will determine which notices appear in each student's feed.</p>
-    </section>
+    @if (view() === 'home') {
+      <section class="page-heading">
+        <p class="kicker">College announcements</p>
+        <h1>Campus notices, organized for students.</h1>
+        <p class="intro">A college noticeboard where staff can direct information to the students it concerns. Approved audience rules determine which notices appear in each student's feed.</p>
+        <div class="heading-actions">
+          <button class="primary-button" type="button" (click)="open('register')">Create student account</button>
+          <button class="secondary-button" type="button" (click)="open('login')">Sign in</button>
+        </div>
+      </section>
 
-    <section class="notice-examples" id="delivery" aria-label="Examples of notice audiences">
-      <article class="notice-example" aria-labelledby="targeted-example-title">
-        <div class="example-caption">
-          <p>Targeted notice</p>
-          <small>Illustrates selected audience fields</small>
-        </div>
-        <div class="example-content">
-          <h2 id="targeted-example-title">Hostel study briefing</h2>
-          <dl class="notice-meta">
-            <div><dt>Department</dt><dd>ICT</dd></div>
-            <div><dt>Study group</dt><dd>Diploma</dd></div>
-            <div><dt>Residence</dt><dd>Hostel residents</dd></div>
-          </dl>
-          <p class="example-note">AI will suggest audience labels from the notice text. Staff will review and approve them before publishing.</p>
-        </div>
-      </article>
-      <article class="notice-example" aria-labelledby="all-students-title">
-        <div class="example-caption">
-          <p>College-wide notice</p>
-          <small>No audience restrictions selected</small>
-        </div>
-        <div class="example-content">
-          <h2 id="all-students-title">College-wide orientation reminder</h2>
-          <span class="all-students-label">Audience: All students</span>
-          <p class="example-note">A notice with no audience restrictions is eligible for every student, regardless of department, study level, residence, or gender.</p>
-        </div>
-      </article>
-    </section>
+      <section class="notice-examples" id="delivery" aria-label="Examples of notice audiences">
+        <article class="notice-example">
+          <div class="example-caption"><p>Targeted notice</p><small>Illustrates selected audience fields</small></div>
+          <div class="example-content">
+            <h2>Hostel study briefing</h2>
+            <dl class="notice-meta"><div><dt>Department</dt><dd>ICT</dd></div><div><dt>Study group</dt><dd>Diploma</dd></div><div><dt>Residence</dt><dd>Hostel residents</dd></div></dl>
+            <p class="example-note">AI will suggest audience labels from the notice text. Staff will review and approve them before publishing.</p>
+          </div>
+        </article>
+        <article class="notice-example">
+          <div class="example-caption"><p>College-wide notice</p><small>No audience restrictions selected</small></div>
+          <div class="example-content"><h2>College-wide orientation reminder</h2><span class="all-students-label">Audience: All students</span><p class="example-note">A notice with no audience restrictions is eligible for every student, regardless of department, study level, residence, or gender.</p></div>
+        </article>
+      </section>
 
-    <section class="catalog-section" id="catalog">
-      <div class="section-heading">
-        <div>
-          <h2>Campus catalogue</h2>
-          <p class="section-description">Departments and study levels currently loaded from the backend.</p>
-        </div>
-        <button class="refresh-button" type="button" (click)="loadCatalog()" [disabled]="loading()">
-          Refresh data
-        </button>
-      </div>
+      <section class="catalog-section" id="catalog">
+        <div class="section-heading"><div><h2>Campus catalogue</h2><p class="section-description">Departments and study levels loaded from the backend.</p></div><button class="secondary-button" type="button" (click)="loadCatalog()" [disabled]="loadingCatalog()">Refresh data</button></div>
+        @if (loadingCatalog()) { <div class="notice" role="status">Loading campus data…</div> }
+        @else if (catalogError()) { <div class="notice error" role="alert"><span>{{ catalogError() }}</span><button class="secondary-button" type="button" (click)="loadCatalog()">Try again</button></div> }
+        @else {
+          <div class="catalog-grid">
+            <article class="catalog-card"><div class="card-heading"><div><h3>Departments</h3><p>Available campus departments</p></div><span class="count">{{ departments().length }}</span></div><div class="department-list">
+              @for (department of departments(); track department.code) { <div class="department-row"><span class="department-code">{{ department.code }}</span><span>{{ department.name }}</span></div> }
+              @empty { <p class="empty-state">No departments are available.</p> }
+            </div></article>
+            <article class="catalog-card"><div class="card-heading"><div><h3>Study levels</h3><p>Grouped by programme type</p></div><span class="count">{{ levels().length }}</span></div><div class="level-groups">
+              @for (category of ['VETA', 'DIPLOMA', 'DEGREE']; track category) { <div class="level-group"><h4>{{ category === 'DEGREE' ? 'Degree' : category === 'DIPLOMA' ? 'Diploma' : 'VETA' }}</h4><div class="chip-row">@for (level of levelsFor($any(category)); track level.code) { <span class="level-chip">{{ level.displayName }}</span> }</div></div> }
+            </div></article>
+          </div>
+        }
+      </section>
+      <section class="delivery-note"><h2>How delivery will work</h2><p>Each selected audience field must match the student's profile. Leaving every field unrestricted makes the notice available to all students. The exact feed rules are in the backend; the student feed screen is still to come.</p></section>
+    }
 
-      @if (loading()) {
-        <div class="notice" role="status">Loading campus data…</div>
-      } @else if (errorMessage()) {
-        <div class="notice error" role="alert">
-          <span>{{ errorMessage() }}</span>
-          <button type="button" (click)="loadCatalog()">Try again</button>
-        </div>
-      } @else {
-        <div class="catalog-grid">
-          <article class="catalog-card">
-            <div class="card-heading">
-              <div><h3>Departments</h3><p>Available campus departments</p></div>
-              <span class="count">{{ departments().length }}</span>
-            </div>
-            <div class="department-list">
-              @for (department of departments(); track department.code) {
-                <div class="department-row">
-                  <span class="department-code">{{ department.code }}</span>
-                  <span>{{ department.name }}</span>
-                </div>
-              } @empty {
-                <p class="empty-state">No departments are available.</p>
-              }
-            </div>
-          </article>
+    @if (view() === 'login' || view() === 'register') {
+      <section class="account-section">
+        <p class="kicker">Student access</p>
+        <h1>{{ view() === 'login' ? 'Sign in to CampusFeed' : 'Create your student account' }}</h1>
+        <p class="intro">Your profile helps the system deliver notices meant for your study group and residence.</p>
+        @if (formError()) { <div class="form-alert error" role="alert">{{ formError() }}</div> }
+        @if (view() === 'login') {
+          <form class="account-form" (ngSubmit)="signIn()">
+            <label>Email address<input type="email" name="email" [(ngModel)]="loginModel.email" autocomplete="email" required></label>
+            <label>Password<input type="password" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" required></label>
+            <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+          </form>
+          <p class="form-switch">New to CampusFeed? <button type="button" (click)="open('register')">Create an account</button></p>
+        } @else {
+          <form class="account-form" (ngSubmit)="register()">
+            <label>Full name<input type="text" name="fullName" [(ngModel)]="registrationModel.fullName" autocomplete="name" maxlength="120" required></label>
+            <label>Student email<input type="email" name="email" [(ngModel)]="registrationModel.email" autocomplete="email" maxlength="254" required></label>
+            <label>Registration number<input type="text" name="registrationNumber" [(ngModel)]="registrationModel.registrationNumber" autocomplete="off" maxlength="40" required></label>
+            <label>Department<select name="departmentId" [(ngModel)]="registrationModel.departmentId" required><option [ngValue]="null" disabled>Choose department</option>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
+            <label>Study level<select name="levelCode" [(ngModel)]="registrationModel.levelCode" required><option value="" disabled>Choose study level</option>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
+            <label>Gender<select name="gender" [(ngModel)]="registrationModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
+            <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
+            <label>Password <span class="field-hint">At least 10 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+            <p class="privacy-note">Residence is currently self-declared. You can update these details later from your profile.</p>
+            <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
+          </form>
+          <p class="form-switch">Already registered? <button type="button" (click)="open('login')">Sign in</button></p>
+        }
+      </section>
+    }
 
-          <article class="catalog-card">
-            <div class="card-heading">
-              <div><h3>Study levels</h3><p>Grouped by programme type</p></div>
-              <span class="count">{{ levels().length }}</span>
-            </div>
-            <div class="level-groups">
-              <div class="level-group">
-                <h4>VETA</h4>
-                <div class="chip-row">
-                  @for (level of levelsFor('VETA'); track level.code) {
-                    <span class="level-chip">{{ level.displayName }}</span>
-                  }
-                </div>
-              </div>
-              <div class="level-group">
-                <h4>Diploma</h4>
-                <div class="chip-row">
-                  @for (level of levelsFor('DIPLOMA'); track level.code) {
-                    <span class="level-chip">{{ level.displayName }}</span>
-                  }
-                </div>
-              </div>
-              <div class="level-group">
-                <h4>Degree</h4>
-                <div class="chip-row">
-                  @for (level of levelsFor('DEGREE'); track level.code) {
-                    <span class="level-chip">{{ level.displayName }}</span>
-                  }
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      }
-    </section>
-
-    <section class="delivery-note">
-      <h2>How delivery will work</h2>
-      <p>Each selected audience field must match the student's profile. Leaving every field unrestricted makes the notice available to all students. The database-backed feed that enforces those rules has not been implemented yet.</p>
-    </section>
+    @if (view() === 'profile') {
+      <section class="account-section">
+        <p class="kicker">Student profile</p><h1>Your audience details</h1>
+        <p class="intro">These details are used by the backend to match notices to the right students.</p>
+        @if (formError()) { <div class="form-alert error" role="alert">{{ formError() }}</div> }
+        @if (formMessage()) { <div class="form-alert success" role="status">{{ formMessage() }}</div> }
+        @if (profile(); as student) {
+          <form class="account-form" (ngSubmit)="updateProfile()">
+            <label>Full name<input type="text" name="profileName" [(ngModel)]="profileModel.fullName" maxlength="120" required></label>
+            <label>Email address<input type="email" [value]="student.email" readonly></label>
+            <label>Registration number<input type="text" [value]="student.registrationNumber" readonly></label>
+            <label>Department<select name="profileDepartment" [(ngModel)]="profileModel.departmentId" required>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
+            <label>Study level<select name="profileLevel" [(ngModel)]="profileModel.levelCode" required>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
+            <label>Gender<select name="profileGender" [(ngModel)]="profileModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
+            <label>Residence<select name="profileResidence" [(ngModel)]="profileModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
+            <p class="privacy-note">Residence is student-declared in this project version.</p>
+            <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save profile' }}</button>
+          </form>
+        }
+      </section>
+    }
   </main>
-
-  <footer><span>CampusFeed · College noticeboard project</span><span>Project progress, December 2026</span></footer>
+  <footer><span>CampusFeed · College noticeboard project</span><span>Student account foundation · December 2026</span></footer>
 </div>
