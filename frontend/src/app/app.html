@@ -1,10 +1,10 @@
 <div class="page-shell">
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="CampusFeed home">CampusFeed <small>Student noticeboard</small></a>
+    <a class="brand" href="#top" aria-label="CampusFeed home" (click)="open('home')">CampusFeed <small>Student noticeboard</small></a>
     <nav aria-label="Main navigation">
       @if (view() === 'home') {
-        <a class="nav-link" href="#catalog">Campus catalogue</a>
-        <a class="nav-link" href="#delivery">How notices are targeted</a>
+        <a class="nav-link" href="#audiences">Audience rules</a>
+        <a class="nav-link" href="#catalog">Campus data</a>
       }
       @if (view() === 'profile') {
         <span class="nav-link">{{ profile()?.fullName }}</span>
@@ -19,28 +19,25 @@
   <main id="top">
     @if (view() === 'home') {
       <section class="page-heading">
-        <p class="kicker">College announcements</p>
-        <h1>Campus notices, organized for students.</h1>
-        <p class="intro">A college noticeboard where staff can direct information to the students it concerns. Approved audience rules determine which notices appear in each student's feed.</p>
-        <div class="heading-actions">
-          <button class="primary-button" type="button" (click)="open('register')">Create student account</button>
-          <button class="secondary-button" type="button" (click)="open('login')">Sign in</button>
-        </div>
+        <p class="kicker">Student noticeboard</p>
+        <h1>Campus information, sent to the right students.</h1>
+        <p class="intro">Staff publish college news and choose who it concerns. Your department, study level and residence help determine which restricted notices are eligible for your feed. College-wide notices remain available to everyone.</p>
       </section>
 
-      <section class="notice-examples" id="delivery" aria-label="Examples of notice audiences">
+      <section class="notice-examples" id="audiences" aria-labelledby="audience-heading">
+        <div class="audience-heading"><p class="kicker">Delivery rules</p><h2 id="audience-heading">One clear audience rule per notice</h2><p>Every restriction selected by staff must match the student's profile. No restrictions means all students.</p></div>
         <article class="notice-example">
-          <div class="example-caption"><p>Targeted notice</p><small>Illustrates selected audience fields</small></div>
+          <div class="example-caption"><p>Restricted audience</p><small>All listed conditions apply</small></div>
           <div class="example-content">
-            <h2>Hostel study briefing</h2>
-            <dl class="notice-meta"><div><dt>Department</dt><dd>ICT</dd></div><div><dt>Study group</dt><dd>Diploma</dd></div><div><dt>Residence</dt><dd>Hostel residents</dd></div></dl>
-            <p class="example-note">AI will suggest audience labels from the notice text. Staff will review and approve them before publishing.</p>
+            <h3>Department: ICT <span>·</span> Programme: Diploma <span>·</span> Residence: Hostel</h3>
+            <p class="example-note">Only a student whose saved profile matches all three fields is eligible to receive it.</p>
           </div>
         </article>
         <article class="notice-example">
-          <div class="example-caption"><p>College-wide notice</p><small>No audience restrictions selected</small></div>
-          <div class="example-content"><h2>College-wide orientation reminder</h2><span class="all-students-label">Audience: All students</span><p class="example-note">A notice with no audience restrictions is eligible for every student, regardless of department, study level, residence, or gender.</p></div>
+          <div class="example-caption"><p>Open to all students</p><small>No restrictions selected</small></div>
+          <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence and gender do not limit this notice.</p></div>
         </article>
+        <p class="ai-note"><strong>AI support:</strong> The planned model will suggest audience fields from notice text. Staff review the suggestions; backend rules decide delivery.</p>
       </section>
 
       <section class="catalog-section" id="catalog">
@@ -59,7 +56,7 @@
           </div>
         }
       </section>
-      <section class="delivery-note"><h2>How delivery will work</h2><p>Each selected audience field must match the student's profile. Leaving every field unrestricted makes the notice available to all students. The exact feed rules are in the backend; the student feed screen is still to come.</p></section>
+      <section class="delivery-note"><h2>Campus reference data</h2><p>The catalogue above is loaded from the backend and provides the department and study-level options used by student profiles and future staff targeting controls.</p></section>
     }
 
     @if (view() === 'login' || view() === 'register') {
@@ -115,5 +112,5 @@
       </section>
     }
   </main>
-  <footer><span>CampusFeed · College noticeboard project</span><span>Student account foundation · December 2026</span></footer>
+  <footer><span>CampusFeed · College noticeboard project</span><span>Student-first · Staff-managed announcements</span></footer>
 </div>

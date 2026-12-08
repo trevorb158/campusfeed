@@ -6,6 +6,8 @@
 
 **Purpose:** A living project record for the student team and mentor. This Markdown file is the current progress document; no new Word report was created for this update.
 
+**UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
+
 ## 1. What CampusFeed is
 
 CampusFeed is a college noticeboard for news and adverts. Staff prepare notices and select the intended audience. Students mostly use phones to read the feed. The backend will return only notices that are published, active, and eligible for the student's saved profile.
@@ -55,6 +57,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - The Angular app now provides student registration, sign-in, profile viewing/editing, session restore, and sign-out. It adds the bearer token to protected API requests and keeps it in tab-scoped `sessionStorage`.
 - Registration loads department and study-level choices from the metadata API. Students can edit their name, department, study level, gender, and declared residence; email and registration number are read-only on the profile screen.
 - The account forms and navigation use a phone-first layout with large touch targets and server error messages. Local CORS defaults now include Angular's usual ports 4200 and 4201.
+- Started a CampusFeed-specific visual direction using editorial notice hierarchy, institutional service organization, paired heading/body typography, and a restrained campus-green/warm-neutral palette. The sources and limits of this inspiration review are in `documentation/UI_DESIGN_DIRECTION.md`.
 
 ### Phone-first layout
 
@@ -62,16 +65,19 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - The top navigation wraps to a second row on small screens so labels do not crowd the brand.
 - Main text is readable at phone width, content can wrap without horizontal scrolling, and buttons/navigation have larger tap areas (about 44px minimum for buttons).
 - The viewport meta tag is already set for mobile scaling in `frontend/src/index.html`.
-- The page shows two illustrative audience examples: a restricted hostel briefing and a college-wide notice with “Audience: All students.” These are examples, not published posts.
+- The page shows two explicit audience-rule examples: a restricted ICT/Diploma/Hostel combination and an all-student rule. They explain delivery behavior and are not published notices.
 
 ## 4. What changed in this update
 
 - Added the explicit all-student case to the product direction and this documentation. The database represents it as no audience restrictions.
-- Reworked the student-facing page to use a mobile-first layout and added an all-student notice example.
+- Reworked the public page into a mobile-first noticeboard foundation and added clear restricted-audience and all-student rule examples.
 - Added the V2 account/profile and post/audience schema, JPA mappings, repository matcher, and feed service.
 - Added public student registration/login, signed access tokens, authenticated account lookup, and student profile read/update endpoints with role checks.
 - Connected those APIs to mobile-friendly student registration, login, and profile screens, including bearer-token handling and session restore.
 - Added local CORS support for the alternate Angular development port (4201), and fixed catalogue loading to finish correctly even when a successful API response is empty.
+- Reworked the public foundation screen to explain student notice targeting without implying the demonstration examples are real published news.
+- Added a reusable first-pass visual palette and typography direction, reduced-motion handling, and the UI inspiration/anti-pattern review document.
+- Fixed the CampusFeed brand link so it returns from account screens to the home view.
 - Updated the project direction notes and this living progress log as the backend phases advance.
 - Created this `documentation/PROJECT_PROGRESS.md` file as the living project log. No Word report was created for this update.
 
@@ -86,6 +92,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 | Exact feed matching | Started | Repository query/service exist; no authenticated HTTP feed endpoint yet. |
 | Student registration/login/profile APIs | Implemented | JWT bearer authentication and student-only route access; staff account administration remains. |
 | Student account frontend | Implemented | Register, sign in, restore tab session, view/edit profile, and sign out. |
+| CampusFeed visual direction | Started | Inspiration review and first-pass styling documented; full feed/staff workflow still to be designed and built. |
 | Staff authoring and publishing | Not implemented | Needs role/scope validation and review before publish. |
 | Neural audience suggestions | Not implemented | Requires dataset, training/evaluation, inference service, and staff review UI. |
 | Student feed screen and staff workflow | Not implemented | Frontend is still a foundation/demo page. |
@@ -106,6 +113,7 @@ Useful source locations:
 - `backend/src/main/java/com/campusfeed/api/repository/PostRepository.java` — strict audience eligibility query.
 - `backend/src/main/java/com/campusfeed/api/feed/FeedService.java` — validates student profile availability before feed lookup.
 - `frontend/src/app/app.html` and `frontend/src/app/app.css` — noticeboard and responsive layout.
+- `documentation/UI_DESIGN_DIRECTION.md` — reference review, design tokens, UI quality checklist, and planned feed/staff integration.
 - `docs/PROJECT_DIRECTION.md` — audience, AI, and phase decisions.
 - `docs/SRS.md` — original requirements baseline; where requirements differ, the project direction addendum currently takes precedence pending mentor review.
 
