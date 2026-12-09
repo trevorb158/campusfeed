@@ -1,6 +1,6 @@
 # CampusFeed — Project Progress and Build Notes
 
-**Updated:** 8 December 2026
+**Updated:** 9 December 2026
 
 **Target presentation/completion date:** 11 January 2027
 
@@ -58,6 +58,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - Registration loads department and study-level choices from the metadata API. Students can edit their name, department, study level, gender, and declared residence; email and registration number are read-only on the profile screen.
 - The account forms and navigation use a phone-first layout with large touch targets and server error messages. Local CORS defaults now include Angular's usual ports 4200 and 4201.
 - Started a CampusFeed-specific visual direction using editorial notice hierarchy, institutional service organization, paired heading/body typography, and a restrained campus-green/warm-neutral palette. The sources and limits of this inspiration review are in `documentation/UI_DESIGN_DIRECTION.md`.
+- Reviewed three user-provided design images. Chosen working direction: adapt the academic navigation and editorial hierarchy from the Burman University example; use the burgundy `#6C151E`, green `#0F3D3A`, and cream `#F5DABF` reference palette. The existing frontend CSS has not yet been changed to those colors.
 
 ### Phone-first layout
 

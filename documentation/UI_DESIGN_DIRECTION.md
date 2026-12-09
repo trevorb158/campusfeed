@@ -1,6 +1,7 @@
 # CampusFeed UI Design Direction
 
 **Prepared:** 8 December 2026  
+**Updated:** 9 December 2026
 **Status:** Working visual direction for mentor review  
 **Scope:** Design inspiration only. No third-party template code, assets, logos, data, or component libraries have been copied or installed.
 
@@ -19,9 +20,21 @@ Use an **editorial student noticeboard** for the student experience and an **ins
 - The same CampusFeed colors, type, focus treatment, and status language carry across both experiences.
 - Exact backend audience rules remain authoritative. AI suggestions must be visibly presented as suggestions for staff review.
 
-### Primary inspiration: Justinmind News editorial app
+### Selected layout reference: Burman University website
 
-Justinmind's gallery contains a named **News editorial app** alongside mobile magazine, articles, e-learning, login, and dashboard examples. We chose the news/editorial example because the student job is reading campus announcements in a feed. We will borrow only broad information hierarchy and reading-flow ideas; we are not importing its prototype or visual assets. The e-learning and dashboard examples are secondary references for grouping academic information and staff task areas.
+Of the three images the student shared on 9 December, the Burman University website is the closest match to CampusFeed's college setting. Its academic navigation and programme list make institutional information easy to scan, while the editorial panels provide a clear heading/body hierarchy. We will adapt those ideas to a phone-first stream of actual notices; we will not copy its large building hero, testimonial, or university branding.
+
+### Selected palette reference: burgundy, green, cream
+
+The first image explicitly labels this palette as burgundy `#6C151E`, green `#0F3D3A`, and cream `#F5DABF`. This is the chosen color reference: deep green for primary controls and navigation, cream for limited warm surfaces, and burgundy for small high-priority or editorial accents. Text and large reading areas will use neutral ink and warm white so that the cream and burgundy do not compete with notice content.
+
+### Account-screen reference: Nagual Creativo
+
+The travel-agency registration image is not the main visual direction. Its dark, photo-led split form is too wide and image-dependent for CampusFeed's phone-first student forms. We can retain the useful idea of a clearly separated sign-in/registration task, without its travel image, social sign-in row, dark panel styling, or travel-specific copy.
+
+### Secondary inspiration: Justinmind News editorial app
+
+Justinmind's gallery contains a named **News editorial app** alongside mobile magazine, articles, e-learning, login, and dashboard examples. It remains a useful supporting reference for the student reading flow. We will borrow only broad information hierarchy and reading-flow ideas; we are not importing its prototype or visual assets. The e-learning and dashboard examples are secondary references for grouping academic information and staff task areas.
 
 ### Institutional inspiration: eGA
 
@@ -43,6 +56,9 @@ We will not reproduce eGA's identity, national emblems, exact layouts, or colors
 | [ThemeForest Angular search](https://themeforest.net/search/angular) | Search listings include Angular admin products such as Skote, Modernize, Minia and others, spanning Angular 14 through Angular 22 listings and different UI stacks. | Useful to compare staff-side navigation and density. Always check framework version and responsive states when evaluating a real candidate. | Most results are admin dashboards; several are paid and version-specific. We are not buying, installing, or copying one. |
 | [Creative Tim Angular templates](https://www.creative-tim.com/templates/angular) | Angular admin themes including Material Dashboard, Paper Dashboard, and Bootstrap-based products. | Useful reference for consistent form, table, and navigation patterns. | Some visible products target older Angular/Bootstrap versions. A stock theme risks the generic dashboard look, so we are not adopting one. |
 | [AngularTemplates catalogue](https://angulartemplates.com/) | A large directory described as 197+ free/premium themes, with many Angular admin dashboards such as Modernize, MaterialPro, Spike, and ngx-admin. | Helps identify Angular-specific conventions if staff screens later need a denser workspace. | It is a directory of products rather than a single design system; many entries are admin-first. Inspiration only. |
+| Student-provided: Burman University Website - Research & Design.jpeg | University website with academic navigation, programme list, editorial feature sections, and institutional footer. | Primary layout reference for college navigation and academic information hierarchy. | Adapt the hierarchy to a phone-first notice feed. Do not copy the university's identity, content, large hero, or testimonial. |
+| Student-provided: 1108941108282913784.jpeg | Burgundy `#6C151E`, green `#0F3D3A`, cream `#F5DABF` palette. | Primary color reference for CampusFeed's own green/cream palette with restrained burgundy accents. | Keep neutral reading surfaces and contrast in mind; this is inspiration, not an official college palette. |
+| Student-provided: Nagual Creativo.jpeg | Dark, photo-led split registration/sign-in screen for a travel agency, using Raleway and an orange accent. | Only the idea of presenting sign-in and registration as distinct account tasks. | Not suitable as the overall design: it is travel-specific, image-dependent, and desktop split-screen oriented. |
 
 ## CampusFeed visual rules
 
@@ -50,18 +66,17 @@ These are draft tokens, to be checked with the mentor and adjusted if the colleg
 
 | Token | Current direction | Use |
 | --- | --- | --- |
-| Primary | Deep campus green `#18543B` | Main actions, links, section markers, selected state. |
-| Deep primary | `#123F2E` | Brand text and stronger interactive states. |
-| Page background | Warm paper `#F4F2EB` | Gives the noticeboard an editorial, less sterile base. |
-| Surface | Warm white `#FFFEFA` | Reading and form surfaces. Use selectively. |
+| Primary | Deep green `#0F3D3A` | Main actions, links, section markers, selected state. |
+| Accent | Burgundy `#6C151E` | Small high-priority or editorial accents; do not use it for every button or message. |
+| Warm surface | Cream `#F5DABF` | Limited warm panels or section backgrounds; keep long notice text on neutral surfaces. |
+| Neutral surface | Warm white `#FFFEFA` | Reading and form surfaces. Use selectively. |
 | Text | Ink `#202822` | Headings and primary body text. |
 | Muted text | `#59645B` | Supporting details and timestamps. |
 | Divider | `#D5D9D0` | Grouping and row boundaries instead of repeated shadows. |
-| Secondary accent | Clay `#94552F` | Small AI/review or urgency marker when meaningful. |
-| Display type | Georgia / Times | Notice and section headings for an editorial voice. |
+| Display type | Georgia / Times | Notice and section headings for an editorial voice inspired by the university reference. |
 | Interface type | Trebuchet MS / Arial | Controls and body copy, chosen for readable local fallback without fetching a remote font. |
 
-The palette is a starting point, not an official school palette. We need the college's actual branding before calling it final.
+This selection replaces the earlier provisional campus-green/clay palette in the design notes. The current Angular CSS still has the earlier first-pass colors; styling was not changed in this selection step. Treat these colors as a working palette, not an official school identity.
 
 ## Anti-vibe-coded checklist
 
@@ -92,8 +107,9 @@ Apply these checks to new screens and review existing ones during UI changes.
 - Reframed the top section as a student noticeboard explanation rather than a generic product hero.
 - Replaced invented sample announcement headlines with explicit audience-rule examples: one restricted combination and one all-student case. They demonstrate logic and are not represented as published news.
 - Added a short, clearly bounded explanation of AI's role: suggest audience fields for staff to review; backend rules enforce delivery.
-- Added a small design-token set and paired serif display headings with a readable interface font.
-- Changed the page to warm neutral surfaces, campus green, quiet dividers, and one restrained clay marker. There are no gradients, emoji, glass effects, stock icon bubbles, or decorative motion.
+- Added a first-pass design-token set and paired serif display headings with a readable interface font.
+- The current page uses the initial warm-neutral/green palette. On 9 December we selected a better reference direction from the student-provided images: Burman University for structure and burgundy/green/cream for the palette. The CSS palette remains to be updated when visual implementation resumes.
+- Kept the page free of gradients, emoji, glass effects, stock icon bubbles, and decorative motion.
 - Kept catalogue rows and study-level groups tied to live metadata rather than invented profile counts.
 - Added reduced-motion handling and preserved visible keyboard focus styles, mobile-first breakpoints, and large touch controls.
 
