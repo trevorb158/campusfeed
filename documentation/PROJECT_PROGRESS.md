@@ -57,8 +57,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - The Angular app now provides student registration, sign-in, profile viewing/editing, session restore, and sign-out. It adds the bearer token to protected API requests and keeps it in tab-scoped `sessionStorage`.
 - Registration loads department and study-level choices from the metadata API. Students can edit their name, department, study level, gender, and declared residence; email and registration number are read-only on the profile screen.
 - The account forms and navigation use a phone-first layout with large touch targets and server error messages. Local CORS defaults now include Angular's usual ports 4200 and 4201.
-- Started a CampusFeed-specific visual direction using editorial notice hierarchy, institutional service organization, paired heading/body typography, and a restrained campus-green/warm-neutral palette. The sources and limits of this inspiration review are in `documentation/UI_DESIGN_DIRECTION.md`.
-- Reviewed three user-provided design images. Chosen working direction: adapt the academic navigation and editorial hierarchy from the Burman University example; use the burgundy `#6C151E`, green `#0F3D3A`, and cream `#F5DABF` reference palette. The existing frontend CSS has not yet been changed to those colors.
+- Implemented the first CampusFeed visual direction using the academic navigation and editorial hierarchy of the Burman University reference, with the burgundy `#6C151E`, green `#0F3D3A`, and cream `#F5DABF` palette. The design notes explain the inspiration and limits in `documentation/UI_DESIGN_DIRECTION.md`.
 
 ### Phone-first layout
 
@@ -77,7 +76,9 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - Connected those APIs to mobile-friendly student registration, login, and profile screens, including bearer-token handling and session restore.
 - Added local CORS support for the alternate Angular development port (4201), and fixed catalogue loading to finish correctly even when a successful API response is empty.
 - Reworked the public foundation screen to explain student notice targeting without implying the demonstration examples are real published news.
-- Added a reusable first-pass visual palette and typography direction, reduced-motion handling, and the UI inspiration/anti-pattern review document.
+- Implemented the selected visual direction in the Angular page: green institutional header and footer, editorial green introduction, burgundy audience guidance panel, cream academic catalogue, and warm-white account surfaces.
+- Added responsive hierarchy: audience guidance leads on phones; catalogue and guidance sit side by side on wider screens.
+- Applied the selected palette and typography, reduced-motion handling, visible focus styles, and the UI inspiration/anti-pattern review document. No third-party template assets or code were added.
 - Fixed the CampusFeed brand link so it returns from account screens to the home view.
 - Updated the project direction notes and this living progress log as the backend phases advance.
 - Created this `documentation/PROJECT_PROGRESS.md` file as the living project log. No Word report was created for this update.
@@ -93,7 +94,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 | Exact feed matching | Started | Repository query/service exist; no authenticated HTTP feed endpoint yet. |
 | Student registration/login/profile APIs | Implemented | JWT bearer authentication and student-only route access; staff account administration remains. |
 | Student account frontend | Implemented | Register, sign in, restore tab session, view/edit profile, and sign out. |
-| CampusFeed visual direction | Started | Inspiration review and first-pass styling documented; full feed/staff workflow still to be designed and built. |
+| CampusFeed visual direction | First pass implemented | Chosen palette and responsive academic layout are in place; refine after mentor feedback. Feed/staff workflows remain future work. |
 | Staff authoring and publishing | Not implemented | Needs role/scope validation and review before publish. |
 | Neural audience suggestions | Not implemented | Requires dataset, training/evaluation, inference service, and staff review UI. |
 | Student feed screen and staff workflow | Not implemented | Frontend is still a foundation/demo page. |
@@ -149,9 +150,10 @@ These are estimates; adjust them after mentor feedback and actual model/data res
 - Angular production build succeeded after the mobile-first redesign. A 375px-wide phone preview showed both notice examples without horizontal page overflow.
 - Backend Maven compile and Spring Boot startup succeeded after the V2, security, authentication, and profile API additions. V2 applied to local MySQL and Hibernate validated the schema.
 - Angular production build succeeded with the new student account screens and HTTP interceptor.
+- Angular production build succeeded after implementing the selected CampusFeed palette, responsive academic layout, and audience guidance panel.
 - `git diff --check` reported no whitespace errors.
 - No automated tests were run. The local database migration and application startup were checked, but endpoint behavior still needs automated coverage.
-- Browser preview showed the registration form. The API was not available on the preview's configured port during this check, so department/level options and live account submissions could not be verified in the browser.
+- The configured browser preview server was stopped during the latest visual check, so the redesigned page was not rechecked in a live browser. The production build completed successfully.
 
 For the next mentor discussion, ask them to confirm: (1) the all-student/no-restriction behavior, (2) whether residence is student-declared or staff-verified for the demo, (3) whether a post can target a specific level or a whole VETA/Diploma/Degree category, and (4) whether TF-IDF + MLPClassifier satisfies the intelligence-systems requirement.
 

@@ -76,7 +76,7 @@ These are draft tokens, to be checked with the mentor and adjusted if the colleg
 | Display type | Georgia / Times | Notice and section headings for an editorial voice inspired by the university reference. |
 | Interface type | Trebuchet MS / Arial | Controls and body copy, chosen for readable local fallback without fetching a remote font. |
 
-This selection replaces the earlier provisional campus-green/clay palette in the design notes. The current Angular CSS still has the earlier first-pass colors; styling was not changed in this selection step. Treat these colors as a working palette, not an official school identity.
+This selection replaces the earlier provisional campus-green/clay palette. The Angular UI now applies the selected palette and layout as its first implementation. Treat these colors as a working palette, not an official school identity; the mentor may confirm or adjust them.
 
 ## Anti-vibe-coded checklist
 
@@ -107,8 +107,11 @@ Apply these checks to new screens and review existing ones during UI changes.
 - Reframed the top section as a student noticeboard explanation rather than a generic product hero.
 - Replaced invented sample announcement headlines with explicit audience-rule examples: one restricted combination and one all-student case. They demonstrate logic and are not represented as published news.
 - Added a short, clearly bounded explanation of AI's role: suggest audience fields for staff to review; backend rules enforce delivery.
-- Added a first-pass design-token set and paired serif display headings with a readable interface font.
-- The current page uses the initial warm-neutral/green palette. On 9 December we selected a better reference direction from the student-provided images: Burman University for structure and burgundy/green/cream for the palette. The CSS palette remains to be updated when visual implementation resumes.
+- Applied the selected palette: deep green masthead, primary controls and footer; burgundy feature panel and divider; cream academic directory and form surfaces; warm white reading areas.
+- Applied an editorial heading hierarchy with Georgia headings and Trebuchet MS/Arial interface text.
+- On wider screens, the academic catalogue sits beside the audience guidance panel; on phones, the audience guidance appears first and the catalogue follows in one column.
+- Kept catalogue rows connected to live metadata and preserved loading, error, empty, and refresh states. Account forms remain available and use the same visual system.
+- No third-party assets, logos, fonts, or template code were imported.
 - Kept the page free of gradients, emoji, glass effects, stock icon bubbles, and decorative motion.
 - Kept catalogue rows and study-level groups tied to live metadata rather than invented profile counts.
 - Added reduced-motion handling and preserved visible keyboard focus styles, mobile-first breakpoints, and large touch controls.

@@ -1,6 +1,6 @@
 <div class="page-shell">
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="CampusFeed home" (click)="open('home')">CampusFeed <small>Student noticeboard</small></a>
+    <a class="brand" href="#top" aria-label="CampusFeed home" (click)="open('home')"><span class="brand-mark">CF</span><span>CampusFeed <small>Student noticeboard</small></span></a>
     <nav aria-label="Main navigation">
       @if (view() === 'home') {
         <a class="nav-link" href="#audiences">Audience rules</a>
@@ -19,44 +19,49 @@
   <main id="top">
     @if (view() === 'home') {
       <section class="page-heading">
-        <p class="kicker">Student noticeboard</p>
+        <p class="kicker">College announcements · Student access</p>
         <h1>Campus information, sent to the right students.</h1>
         <p class="intro">Staff publish college news and choose who it concerns. Your department, study level and residence help determine which restricted notices are eligible for your feed. College-wide notices remain available to everyone.</p>
       </section>
 
-      <section class="notice-examples" id="audiences" aria-labelledby="audience-heading">
-        <div class="audience-heading"><p class="kicker">Delivery rules</p><h2 id="audience-heading">One clear audience rule per notice</h2><p>Every restriction selected by staff must match the student's profile. No restrictions means all students.</p></div>
-        <article class="notice-example">
-          <div class="example-caption"><p>Restricted audience</p><small>All listed conditions apply</small></div>
-          <div class="example-content">
-            <h3>Department: ICT <span>·</span> Programme: Diploma <span>·</span> Residence: Hostel</h3>
-            <p class="example-note">Only a student whose saved profile matches all three fields is eligible to receive it.</p>
-          </div>
-        </article>
-        <article class="notice-example">
-          <div class="example-caption"><p>Open to all students</p><small>No restrictions selected</small></div>
-          <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence and gender do not limit this notice.</p></div>
-        </article>
-        <p class="ai-note"><strong>AI support:</strong> The planned model will suggest audience fields from notice text. Staff review the suggestions; backend rules decide delivery.</p>
-      </section>
-
-      <section class="catalog-section" id="catalog">
-        <div class="section-heading"><div><h2>Campus catalogue</h2><p class="section-description">Departments and study levels loaded from the backend.</p></div><button class="secondary-button" type="button" (click)="loadCatalog()" [disabled]="loadingCatalog()">Refresh data</button></div>
-        @if (loadingCatalog()) { <div class="notice" role="status">Loading campus data…</div> }
-        @else if (catalogError()) { <div class="notice error" role="alert"><span>{{ catalogError() }}</span><button class="secondary-button" type="button" (click)="loadCatalog()">Try again</button></div> }
-        @else {
-          <div class="catalog-grid">
-            <article class="catalog-card"><div class="card-heading"><div><h3>Departments</h3><p>Available campus departments</p></div><span class="count">{{ departments().length }}</span></div><div class="department-list">
-              @for (department of departments(); track department.code) { <div class="department-row"><span class="department-code">{{ department.code }}</span><span>{{ department.name }}</span></div> }
-              @empty { <p class="empty-state">No departments are available.</p> }
-            </div></article>
-            <article class="catalog-card"><div class="card-heading"><div><h3>Study levels</h3><p>Grouped by programme type</p></div><span class="count">{{ levels().length }}</span></div><div class="level-groups">
+      <div class="home-layout">
+        <section class="catalog-section" id="catalog">
+          <div class="section-heading"><div><p class="kicker">Academic directory</p><h2>Departments &amp; study levels</h2><p class="section-description">Campus options loaded from the backend.</p></div><button class="secondary-button" type="button" (click)="loadCatalog()" [disabled]="loadingCatalog()">Refresh</button></div>
+          @if (loadingCatalog()) { <div class="notice" role="status">Loading campus data…</div> }
+          @else if (catalogError()) { <div class="notice error" role="alert"><span>{{ catalogError() }}</span><button class="secondary-button" type="button" (click)="loadCatalog()">Try again</button></div> }
+          @else {
+            <section class="directory-group" aria-labelledby="departments-heading">
+              <div class="directory-heading"><h3 id="departments-heading">Departments</h3><span>{{ departments().length }} listed</span></div>
+              <div class="department-list">
+                @for (department of departments(); track department.code) { <div class="department-row"><span class="department-code">{{ department.code }}</span><span>{{ department.name }}</span></div> }
+                @empty { <p class="empty-state">No departments are available.</p> }
+              </div>
+            </section>
+            <section class="directory-group levels-directory" aria-labelledby="levels-heading">
+              <div class="directory-heading"><h3 id="levels-heading">Study levels</h3><span>{{ levels().length }} listed</span></div>
               @for (category of ['VETA', 'DIPLOMA', 'DEGREE']; track category) { <div class="level-group"><h4>{{ category === 'DEGREE' ? 'Degree' : category === 'DIPLOMA' ? 'Diploma' : 'VETA' }}</h4><div class="chip-row">@for (level of levelsFor($any(category)); track level.code) { <span class="level-chip">{{ level.displayName }}</span> }</div></div> }
-            </div></article>
-          </div>
-        }
-      </section>
-      <section class="delivery-note"><h2>Campus reference data</h2><p>The catalogue above is loaded from the backend and provides the department and study-level options used by student profiles and future staff targeting controls.</p></section>
+            </section>
+          }
+        </section>
+
+        <section class="notice-examples" id="audiences" aria-labelledby="audience-heading">
+          <p class="kicker">How a notice is matched</p>
+          <h2 id="audience-heading">One clear audience rule per notice</h2>
+          <p class="audience-intro">Every restriction selected by staff must match the student's profile. No restrictions means all students.</p>
+          <article class="notice-example targeted-example">
+            <div class="example-caption"><p>Restricted audience</p><small>All listed conditions apply</small></div>
+            <div class="example-content">
+              <h3>Department: ICT <span>·</span> Programme: Diploma <span>·</span> Residence: Hostel</h3>
+              <p class="example-note">Only a student whose saved profile matches all three fields is eligible to receive it.</p>
+            </div>
+          </article>
+          <article class="notice-example all-students-example">
+            <div class="example-caption"><p>Open to all students</p><small>No restrictions selected</small></div>
+            <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence and gender do not limit this notice.</p></div>
+          </article>
+          <p class="ai-note"><strong>AI support:</strong> The planned model will suggest audience fields from notice text. Staff review the suggestions; backend rules decide delivery.</p>
+        </section>
+      </div>
     }
 
     @if (view() === 'login' || view() === 'register') {
