@@ -61,9 +61,9 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 
 ### Phone-first layout
 
-- The stylesheet now starts with a one-column, narrow-screen layout. Wider catalogue columns only appear at larger breakpoints.
-- The top navigation wraps to a second row on small screens so labels do not crowd the brand.
-- Main text is readable at phone width, content can wrap without horizontal scrolling, and buttons/navigation have larger tap areas (about 44px minimum for buttons).
+- The stylesheet starts with a narrow-screen layout, stacks audience guidance and catalogue on tablets, and moves to a paired layout on larger desktop screens. Very wide screens use a wider centered canvas.
+- The top navigation wraps into a compact two-row layout on small screens and moves beside the brand when there is room.
+- Account registration/profile forms use one column on phones and two columns on wider screens; sign-in remains one column. Text can wrap without forcing horizontal scrolling, and controls retain large tap areas.
 - The viewport meta tag is already set for mobile scaling in `frontend/src/index.html`.
 - The page shows two explicit audience-rule examples: a restricted ICT/Diploma/Hostel combination and an all-student rule. They explain delivery behavior and are not published notices.
 
@@ -89,7 +89,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 | --- | --- | --- |
 | V1 reference data and metadata API | Implemented | MySQL/Flyway foundation and read-only endpoints exist. |
 | Basic presentation frontend | Implemented | Angular app fetches backend catalogue data. |
-| Phone-first noticeboard layout | Implemented | Single-column by default; desktop columns at wider widths. |
+| Responsive noticeboard layout | Implemented | Phone, tablet, desktop, and wide-screen breakpoints; account forms adapt to available width. |
 | V2 accounts/profile/posts schema | Implemented | Migration applied to local MySQL; Hibernate validates mappings at startup. |
 | Exact feed matching | Started | Repository query/service exist; no authenticated HTTP feed endpoint yet. |
 | Student registration/login/profile APIs | Implemented | JWT bearer authentication and student-only route access; staff account administration remains. |
@@ -151,6 +151,7 @@ These are estimates; adjust them after mentor feedback and actual model/data res
 - Backend Maven compile and Spring Boot startup succeeded after the V2, security, authentication, and profile API additions. V2 applied to local MySQL and Hibernate validated the schema.
 - Angular production build succeeded with the new student account screens and HTTP interceptor.
 - Angular production build succeeded after implementing the selected CampusFeed palette, responsive academic layout, and audience guidance panel.
+- Angular production build succeeded after adding responsive phone, tablet, desktop, and wide-screen layout rules.
 - `git diff --check` reported no whitespace errors.
 - No automated tests were run. The local database migration and application startup were checked, but endpoint behavior still needs automated coverage.
 - The configured browser preview server was stopped during the latest visual check, so the redesigned page was not rechecked in a live browser. The production build completed successfully.

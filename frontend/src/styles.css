@@ -2,3 +2,42 @@
 html { scroll-behavior:smooth; }
 body { margin:0; background:#fbf8f3; color:#202822; font-family:"Trebuchet MS",Arial,sans-serif; }
 button,a { font:inherit; }
+
+@media (max-width: 380px) {
+  .page-shell { padding-right:12px; padding-left:12px; }
+  .topbar { gap:8px; margin-right:-12px; margin-left:-12px; padding-right:12px; padding-left:12px; }
+  .brand { gap:7px; font-size:16px; }
+  .brand-mark { width:31px; height:31px; }
+  nav { gap:2px 4px; }
+  .nav-link { padding-right:4px; padding-left:4px; font-size:12px; }
+  .page-heading { padding:25px 17px 27px; }
+  .intro { font-size:14px; }
+  .section-heading { align-items:stretch; }
+  .section-heading .secondary-button { align-self:flex-start; }
+  .catalog-section, .notice-examples { padding:18px 13px; }
+  .department-row { grid-template-columns:48px minmax(0, 1fr); gap:7px; padding-right:7px; padding-left:7px; }
+  .level-group { align-items:flex-start; gap:7px; }
+  .level-group h4 { width:54px; flex-basis:54px; }
+  .chip-row { gap:6px 9px; }
+  footer { margin-right:-12px; margin-left:-12px; padding-right:12px; padding-left:12px; }
+}
+
+@media (min-width: 760px) {
+  .account-section { padding:30px 34px 34px; }
+}
+
+@media (min-width: 1200px) {
+  .page-shell { padding-right:48px; padding-left:48px; }
+  .topbar { margin-right:-48px; margin-left:-48px; padding-right:48px; padding-left:48px; }
+  .page-heading { padding-right:clamp(42px, 6vw, 84px); padding-left:clamp(42px, 6vw, 84px); }
+  .home-layout { gap:28px; padding-top:26px; }
+  .catalog-section { padding:30px 28px; }
+  .notice-examples { padding:32px 34px; }
+  footer { margin-right:-48px; margin-left:-48px; padding-right:48px; padding-left:48px; }
+}
+
+@media (min-width: 1600px) {
+  .page-shell { width:min(100%, 1480px); }
+  .page-heading { min-height:260px; }
+  .home-layout { grid-template-columns:minmax(390px, 0.88fr) minmax(0, 1.12fr); }
+}

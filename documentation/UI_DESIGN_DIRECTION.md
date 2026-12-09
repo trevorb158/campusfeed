@@ -94,7 +94,7 @@ Apply these checks to new screens and review existing ones during UI changes.
 - Motion should explain a state change. Respect reduced-motion settings. Avoid hover scaling, bouncing, or scroll-triggered reveals.
 - Build real empty, loading, offline, validation, and error states with plain next-step guidance.
 - Keep forms keyboard accessible, label every control, show invalid fields clearly, and show when a submission is in progress.
-- Design for narrow phones first, then add wider layouts. Keep tap targets usable and prevent horizontal overflow.
+- Design for narrow phones first, then add tablet, laptop, and wide-screen layouts. Keep tap targets usable and prevent horizontal overflow at every width.
 - Make the language and examples college-specific: VETA/Diploma/Degree, canonical level labels, department, hostel/non-hostel, and all-student notices.
 - Follow user tasks rather than mirroring tables in the database. Students read and find notices; staff draft, target, review, and publish them.
 - Reuse shared typography, color, input, button, and status tokens rather than creating near-duplicate page styles.
@@ -109,7 +109,8 @@ Apply these checks to new screens and review existing ones during UI changes.
 - Added a short, clearly bounded explanation of AI's role: suggest audience fields for staff to review; backend rules enforce delivery.
 - Applied the selected palette: deep green masthead, primary controls and footer; burgundy feature panel and divider; cream academic directory and form surfaces; warm white reading areas.
 - Applied an editorial heading hierarchy with Georgia headings and Trebuchet MS/Arial interface text.
-- On wider screens, the academic catalogue sits beside the audience guidance panel; on phones, the audience guidance appears first and the catalogue follows in one column.
+- The layout adapts across phone, tablet, laptop, and wide desktop widths: the smallest screens get compact gutters and a two-row navigation; tablet widths keep the audience and directory sections stacked; larger desktops place those sections side by side; very wide displays get a wider page canvas.
+- Registration and profile fields use one column on phones and two balanced columns on wider screens. The sign-in form stays in one column. Long department names and audience text can wrap without forcing horizontal scrolling.
 - Kept catalogue rows connected to live metadata and preserved loading, error, empty, and refresh states. Account forms remain available and use the same visual system.
 - No third-party assets, logos, fonts, or template code were imported.
 - Kept the page free of gradients, emoji, glass effects, stock icon bubbles, and decorative motion.
