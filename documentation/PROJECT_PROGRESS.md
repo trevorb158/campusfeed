@@ -1,12 +1,20 @@
 # CampusFeed — Project Progress and Build Notes
 
-**Updated:** 9 December 2026
+**Updated:** 15 December 2026
 
 **Target presentation/completion date:** 11 January 2027
 
 **Purpose:** A living project record for the student team and mentor. This Markdown file is the current progress document; no new Word report was created for this update.
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
+
+## 15 December · Dark interface and student feed
+
+- Rebuilt the sign-in screen with a responsive split layout, a generated campus preview image, account tabs, and a password visibility control.
+- Added a three-column desktop dashboard and bottom navigation on phones. The feed supports search, news and advert filters, copying notices, and bookmarks stored in the browser per account.
+- Added `GET /api/students/me/feed` with pagination. It uses the signed-in student's ID and the existing eligibility rules. The sample feed is explicitly labelled and can be opened from the sign-in page without an account.
+- The current backend does not support comments, club following, published media or priority fields. The sample preview shows the intended media and urgent badge. Staff publishing and neural suggestions remain to be implemented.
+- The Angular production build and Java compilation passed. The sign-in screen and sample feed rendered in the browser. Live database delivery and account interaction checks remain outstanding for this update.
 
 ## 1. What CampusFeed is
 

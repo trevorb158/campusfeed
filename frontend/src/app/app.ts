@@ -12,7 +12,23 @@ interface Department {
 type StudyCategory = 'VETA' | 'DIPLOMA' | 'DEGREE';
 type Gender = 'FEMALE' | 'MALE' | 'OTHER';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
-type View = 'home' | 'login' | 'register' | 'profile';
+type View = 'home' | 'login' | 'register' | 'profile' | 'feed';
+type FeedFilter = 'ALL' | 'NEWS' | 'ADVERT' | 'SAVED';
+
+interface FeedItem {
+  id: number;
+  title: string;
+  body: string;
+  type: 'NEWS' | 'ADVERT';
+  publisher: string;
+  publishedAt: string;
+  expiresAt: string | null;
+  audience: string;
+  priority?: 'URGENT' | 'GENERAL';
+  image?: string;
+}
+
+interface FeedPage { items: FeedItem[]; hasNext: boolean; }
 
 interface StudyLevel {
   code: string;
@@ -57,12 +73,11 @@ const TOKEN_KEY = 'campusfeed.access-token';
   selector: 'app-root',
   imports: [FormsModule],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App implements OnInit {
   private readonly http = inject(HttpClient);
 
-  protected readonly view = signal<View>('home');
+  protected readonly view = signal<View>('login');
   protected readonly account = signal<Account | null>(null);
   protected readonly profile = signal<StudentProfile | null>(null);
   protected readonly departments = signal<Department[]>([]);
@@ -72,6 +87,111 @@ export class App implements OnInit {
   protected readonly busy = signal(false);
   protected readonly formError = signal('');
   protected readonly formMessage = signal('');
+  protected readonly feedItems = signal<FeedItem[]>([]);
+  protected readonly feedLoading = signal(false);
+  protected readonly feedError = signal('');
+  protected readonly feedHasNext = signal(false);
+  protected readonly filter = signal<FeedFilter>('ALL');
+  protected readonly search = signal('');
+  protected readonly savedIds = signal<number[]>([]);
+  protected readonly showPassword = signal(false);
+  protected readonly noticeMessage = signal('');
+  protected readonly demoMode = signal(false);
+  private feedPage = 0;
+
+  protected filteredItems(): FeedItem[] {
+    const query = this.search().trim().toLowerCase();
+    const filter = this.filter();
+    return this.feedItems().filter(item =>
+      (filter === 'ALL' || (filter === 'SAVED' ? this.savedIds().includes(item.id) : item.type === filter)) &&
+      (!query || `${item.title} ${item.body} ${item.publisher}`.toLowerCase().includes(query)));
+  }
+
+  protected upcomingNotices(): FeedItem[] {
+    return this.feedItems().filter(item => item.expiresAt && new Date(item.expiresAt).getTime() > Date.now())
+      .sort((a, b) => new Date(a.expiresAt!).getTime() - new Date(b.expiresAt!).getTime()).slice(0, 3);
+  }
+
+  protected openFeed(filter: FeedFilter = 'ALL'): void {
+    this.clearFeedback();
+    this.filter.set(filter);
+    this.search.set('');
+    this.view.set('feed');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!this.feedItems().length && !this.feedLoading()) this.loadFeed();
+  }
+
+  protected openSampleFeed(): void {
+    this.demoMode.set(true);
+    this.feedItems.set([
+      { id: -1, title: 'Midterm Schedule Update', body: 'The revised examination timetable is ready for review. Check your programme’s session times before the first paper.', type: 'NEWS', publisher: 'Registrar', publishedAt: '2026-12-14T09:00:00', expiresAt: null, audience: 'All students', priority: 'URGENT', image: 'campus-preview.png' },
+      { id: -2, title: 'Library Study Hours', body: 'The library will remain open later during the examination period. Bring your student ID for entry after regular hours.', type: 'NEWS', publisher: 'College Library', publishedAt: '2026-12-13T14:30:00', expiresAt: null, audience: 'Targeted notice' },
+      { id: -3, title: 'Student Research Exhibition', body: 'Student teams can submit project summaries for the campus research exhibition through the department office.', type: 'ADVERT', publisher: 'Research Office', publishedAt: '2026-12-12T11:00:00', expiresAt: null, audience: 'All students' },
+    ]);
+    this.feedHasNext.set(false);
+    this.feedError.set('');
+    this.savedIds.set([]);
+    this.openFeed();
+  }
+
+  protected exitSampleFeed(): void {
+    this.demoMode.set(false);
+    this.feedItems.set([]);
+    this.savedIds.set([]);
+    this.noticeMessage.set('');
+    this.open('login');
+  }
+
+  protected loadFeed(more = false): void {
+    if (this.demoMode()) return;
+    if (this.feedLoading()) return;
+    this.feedLoading.set(true);
+    this.feedError.set('');
+    const page = more ? this.feedPage + 1 : 0;
+    this.http.get<FeedPage>(`${API}/students/me/feed?page=${page}`).subscribe({
+      next: result => {
+        this.feedItems.set(more ? [...this.feedItems(), ...result.items] : result.items);
+        this.feedPage = page;
+        this.feedHasNext.set(result.hasNext);
+        this.feedLoading.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.feedLoading.set(false);
+        if (error.status === 401 || error.status === 403) { this.signOut(); return; }
+        this.feedError.set('Could not load your feed. Check the connection and try again.');
+      },
+    });
+  }
+
+  protected toggleSaved(id: number): void {
+    const ids = this.savedIds().includes(id) ? this.savedIds().filter(value => value !== id) : [...this.savedIds(), id];
+    this.savedIds.set(ids);
+    if (!this.demoMode() && this.account()) localStorage.setItem(`campusfeed.saved.${this.account()!.id}`, JSON.stringify(ids));
+  }
+
+  protected async shareNotice(item: FeedItem): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(`${item.title}\n${item.body}`);
+      this.noticeMessage.set('Notice copied to clipboard.');
+    } catch {
+      this.noticeMessage.set('Could not copy the notice. Please check browser clipboard permissions.');
+    }
+  }
+
+  protected formatDate(value: string): string {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+  }
+
+  protected initials(name: string): string {
+    return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+  }
+
+  protected editProfile(): void {
+    if (this.demoMode()) { this.exitSampleFeed(); return; }
+    this.clearFeedback();
+    this.view.set('profile');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 
   protected loginModel = { email: '', password: '' };
   protected registrationModel = {
@@ -102,8 +222,14 @@ export class App implements OnInit {
   }
 
   protected open(view: 'home' | 'login' | 'register'): void {
+    if (view !== 'home' && this.demoMode()) {
+      this.demoMode.set(false);
+      this.feedItems.set([]);
+      this.savedIds.set([]);
+    }
     this.clearFeedback();
     this.view.set(view);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   protected loadCatalog(): void {
@@ -178,7 +304,11 @@ export class App implements OnInit {
     if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(TOKEN_KEY);
     this.account.set(null);
     this.profile.set(null);
-    this.view.set('home');
+    this.feedItems.set([]);
+    this.demoMode.set(false);
+    this.savedIds.set([]);
+    this.noticeMessage.set('');
+    this.view.set('login');
     this.clearFeedback();
   }
 
@@ -214,6 +344,8 @@ export class App implements OnInit {
     this.http.get<StudentProfile>(`${API}/students/me/profile`).subscribe({
       next: (profile) => {
         this.profile.set(profile);
+        this.demoMode.set(false);
+        this.feedItems.set([]);
         this.profileModel = {
           fullName: profile.fullName,
           departmentId: profile.departmentId,
@@ -221,7 +353,11 @@ export class App implements OnInit {
           gender: profile.gender,
           residence: profile.residence,
         };
-        this.view.set('profile');
+        try {
+          const saved = JSON.parse(localStorage.getItem(`campusfeed.saved.${profile.id}`) ?? '[]');
+          this.savedIds.set(Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : []);
+        } catch { this.savedIds.set([]); }
+        this.openFeed();
         this.busy.set(false);
         this.clearFeedback();
       },

@@ -1,9 +1,19 @@
 # CampusFeed UI Design Direction
 
 **Prepared:** 8 December 2026  
-**Updated:** 9 December 2026
+**Updated:** 15 December 2026
 **Status:** Working visual direction for mentor review  
 **Scope:** Design inspiration only. No third-party template code, assets, logos, data, or component libraries have been copied or installed.
+
+## Dark interface implementation · 15 December
+
+The latest design uses deep green `#0F3D3A`, a lighter central glow, cream `#F5DABF`, bordo `#6C151E`, and terracotta actions. Translucent surfaces, inset highlights, and soft shadows give the screens depth. Georgia headings and local sans-serif fonts keep the interface available offline.
+
+The sign-in page uses a split layout on desktop and stacks on phones. The generated campus image is illustrative. “See sample feed” opens a clearly marked preview with example notices. After sign-in, the feed requests eligible notices from the authenticated backend endpoint. Search and filters operate on loaded notices. Saved notice IDs stay in the current browser for each account.
+
+The dashboard has a sticky navigation column, a central feed, and a context panel on desktop. On phones it uses a single column and bottom navigation. The current data model supports news and adverts. Comments, followed clubs, server-side bookmarks, priority and media publishing remain future work. The urgent badge and image in the sample feed demonstrate the intended presentation.
+
+The earlier light design notes below record the previous direction. The dark interface rules above now govern the current screens.
 
 ## Purpose
 

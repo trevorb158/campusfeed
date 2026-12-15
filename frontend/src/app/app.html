@@ -1,23 +1,142 @@
-<div class="page-shell">
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="CampusFeed home" (click)="open('home')"><span class="brand-mark">CF</span><span>CampusFeed <small>Student noticeboard</small></span></a>
-    <nav aria-label="Main navigation">
-      @if (view() === 'home') {
-        <a class="nav-link" href="#audiences">Audience rules</a>
-        <a class="nav-link" href="#catalog">Campus data</a>
-      }
-      @if (view() === 'profile') {
-        <span class="nav-link">{{ profile()?.fullName }}</span>
-        <button class="nav-link nav-button" type="button" (click)="signOut()">Sign out</button>
-      } @else {
-        <button class="nav-link nav-button" type="button" (click)="open('login')">Sign in</button>
-        <button class="nav-link nav-button" type="button" (click)="open('register')">Create student account</button>
-      }
-    </nav>
-  </header>
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 32 32"><path d="M3 12 16 4l13 8M6 13h20M8 14v12m5-12v12m6-12v12m5-12v12M4 27h24M2 30h28"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 4h8v7H3zm10 0h8v7h-8zM3 13h8v7H3zm10 0h8v7h-8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h5v5H7zm8 0h3m-3 4h3M7 16h11"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
+</svg>
 
-  <main id="top">
-    @if (view() === 'home') {
+@if (view() === 'login' || view() === 'register') {
+  <div class="auth-page">
+    <header class="auth-header">
+      <a class="brand" href="#auth" (click)="open('login')">
+        <span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span>
+        <span>CampusFeed<small>Student Announcements</small></span>
+      </a>
+      <div class="context-controls">
+        <label>Campus <select aria-label="Campus"><option>Main Campus</option></select></label>
+        <label>Role <select aria-label="Role"><option>Student</option></select></label>
+      </div>
+    </header>
+    <main id="auth" class="auth-layout">
+      <section class="auth-story">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Stay in the loop</p>
+        <h1>Your campus, all in <em>one feed.</em></h1>
+        <p class="story-intro">Sign in to see announcements, deadlines and events relevant to your department and study level.</p>
+        <article class="preview-card">
+          <img src="campus-preview.png" alt="Generated campus scene at sunset">
+          <div class="preview-content">
+            <p class="preview-meta"><span>Sample notice</span> · Registrar</p>
+            <h2>Midterm Schedule Update</h2>
+            <p>See the updated examination timetable and check your programme’s session times.</p>
+          </div>
+        </article>
+        <div class="story-links"><span class="slide-indicator" aria-hidden="true"></span><button type="button" (click)="openSampleFeed()">See sample feed →</button><button type="button" (click)="open('home')">Campus data</button></div>
+      </section>
+      <section class="auth-card">
+        <p class="eyebrow">Student Portal</p>
+        <h2>{{ view() === 'login' ? 'Sign in to CampusFeed' : 'Create your student account' }}</h2>
+        <p class="card-subtitle">Access announcements matched to your study profile.</p>
+        <div class="auth-tabs" aria-label="Account access">
+          <button type="button" [class.active]="view() === 'login'" (click)="open('login')">Sign In</button>
+          <button type="button" [class.active]="view() === 'register'" (click)="open('register')">Sign Up</button>
+        </div>
+        @if (formError()) { <div class="form-alert" role="alert">{{ formError() }}</div> }
+        @if (view() === 'login') {
+          <form class="account-form login-form" (ngSubmit)="signIn()">
+            <label>Email address <span class="input-wrap"><svg class="icon"><use href="#i-user"/></svg><input type="email" name="email" [(ngModel)]="loginModel.email" autocomplete="email" placeholder="Your campus email" required></span></label>
+            <label>Password <span class="input-wrap"><svg class="icon"><use href="#i-lock"/></svg><input [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button></span></label>
+            <button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign In' }}</button>
+          </form>
+          <p class="auth-footnote">New student? <button type="button" (click)="open('register')">Create an account</button></p>
+        } @else {
+          <form class="account-form" (ngSubmit)="register()">
+            <label>Full name<input type="text" name="fullName" [(ngModel)]="registrationModel.fullName" autocomplete="name" maxlength="120" required></label>
+            <label>Student email<input type="email" name="email" [(ngModel)]="registrationModel.email" autocomplete="email" maxlength="254" required></label>
+            <label>Registration number<input type="text" name="registrationNumber" [(ngModel)]="registrationModel.registrationNumber" autocomplete="off" maxlength="40" required></label>
+            <label>Department<select name="departmentId" [(ngModel)]="registrationModel.departmentId" required><option [ngValue]="null" disabled>Choose department</option>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
+            <label>Study level<select name="levelCode" [(ngModel)]="registrationModel.levelCode" required><option value="" disabled>Choose study level</option>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
+            <label>Gender<select name="gender" [(ngModel)]="registrationModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
+            <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
+            <label>Password <span class="field-hint">At least 10 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+            <p class="privacy-note">Residence is currently self-declared. You can update these details later from your profile.</p>
+            <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
+          </form>
+        }
+      </section>
+    </main>
+  </div>
+} @else if (view() === 'feed') {
+  <div class="dashboard">
+    <aside class="side-nav">
+      <a class="brand" href="#feed" (click)="openFeed()"><span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span><span>CampusFeed<small>Student Announcements</small></span></a>
+      <nav class="side-links" aria-label="Student navigation">
+        <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg> Home Feed</button>
+        <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg> Saved</button>
+        <button type="button" (click)="open('home')"><svg class="icon"><use href="#i-grid"/></svg> Campus directory</button>
+        <button type="button" (click)="editProfile()"><svg class="icon"><use href="#i-user"/></svg> Profile</button>
+      </nav>
+      <div class="side-account">
+        <span class="avatar">{{ initials(profile()?.fullName ?? 'Student') }}</span>
+        <span><strong>{{ profile()?.fullName }}</strong><small>{{ profile()?.levelDisplayName }}</small></span>
+        @if (demoMode()) { <button type="button" (click)="exitSampleFeed()">Sign in</button> }
+        @else { <button type="button" (click)="signOut()">Sign out</button> }
+      </div>
+    </aside>
+    <main class="feed-column" id="feed">
+      <div class="feed-heading"><p class="eyebrow">Student noticeboard</p><h1>{{ filter() === 'SAVED' ? 'Saved notices' : 'Home Feed' }}</h1><p>Announcements available to your study profile.</p></div>
+      @if (demoMode()) { <div class="sample-banner" role="status">Sample feed · These notices are examples. <button type="button" (click)="exitSampleFeed()">Sign in</button></div> }
+      <div class="feed-tools">
+        <label class="input-wrap search-wrap"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search loaded notices" aria-label="Search loaded notices" [ngModel]="search()" (ngModelChange)="search.set($event)"></label>
+        <div class="filter-row" aria-label="Filter notices">
+          @for (option of ['ALL', 'NEWS', 'ADVERT', 'SAVED']; track option) {
+            <button type="button" [class.selected]="filter() === option" (click)="filter.set($any(option))">{{ option === 'ALL' ? 'All' : option === 'NEWS' ? 'News' : option === 'ADVERT' ? 'Adverts' : 'Saved' }}</button>
+          }
+        </div>
+      </div>
+      @if (noticeMessage()) { <p class="form-alert" role="status">{{ noticeMessage() }}</p> }
+      @if (feedError()) { <div class="feed-empty" role="alert">{{ feedError() }} <button type="button" (click)="loadFeed()">Retry</button></div> }
+      @if (feedLoading() && !feedItems().length) { <div class="feed-empty" role="status">Loading your notices…</div> }
+      @for (item of filteredItems(); track item.id) {
+        <article class="feed-card">
+          <header class="feed-card-header"><span class="avatar">{{ initials(item.publisher) }}</span><div><strong>{{ item.publisher }}</strong><small>{{ formatDate(item.publishedAt) }}</small></div><span class="audience-pill">{{ item.audience }}</span></header>
+          @if (item.priority === 'URGENT') { <span class="priority-badge">Urgent</span> }
+          <p class="eyebrow">{{ item.type === 'NEWS' ? 'News' : 'Advert' }}</p>
+          <h2>{{ item.title }}</h2><p class="feed-body">{{ item.body }}</p>
+          @if (item.image) { <img class="feed-media" [src]="item.image" alt="Generated campus scene"> }
+          @if (item.expiresAt) { <p class="expiry">Available until {{ formatDate(item.expiresAt) }}</p> }
+          <footer class="card-actions"><button type="button" [attr.aria-pressed]="savedIds().includes(item.id)" (click)="toggleSaved(item.id)"><svg class="icon"><use href="#i-book"/></svg>{{ savedIds().includes(item.id) ? 'Saved' : 'Save' }}</button><button type="button" (click)="shareNotice(item)"><svg class="icon"><use href="#i-share"/></svg>Copy notice</button></footer>
+        </article>
+      } @empty {
+        @if (!feedLoading() && !feedError()) { <div class="feed-empty"><svg class="icon"><use href="#i-news"/></svg><h2>No notices to show</h2><p>{{ filter() === 'SAVED' ? 'Save a notice from your feed to find it here.' : 'There are no matching notices in the loaded feed yet.' }}</p></div> }
+      }
+      @if (feedHasNext()) { <button class="load-more" type="button" [disabled]="feedLoading()" (click)="loadFeed(true)">{{ feedLoading() ? 'Loading…' : 'Load more notices' }}</button> }
+      @if (!demoMode()) { <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button> }
+    </main>
+    <aside class="context-panel">
+      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> } @else { <button type="button" (click)="exitSampleFeed()">Sign in to view your profile →</button> }</section>
+      <section class="context-card"><p class="eyebrow">Directory</p><h2>Campus data</h2><p>Browse departments and study levels available in CampusFeed.</p><button type="button" (click)="open('home')">View directory →</button></section>
+      @if (upcomingNotices().length) {
+        <section class="context-card"><p class="eyebrow">Coming up</p><h2>Notice deadlines</h2>
+          @for (item of upcomingNotices(); track item.id) { <div class="context-detail"><strong>{{ item.title }}</strong><span>{{ formatDate(item.expiresAt!) }}</span></div> }
+        </section>
+      }
+    </aside>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg>Feed</button>
+      <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg>Saved</button>
+      <button type="button" (click)="editProfile()"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+    </nav>
+  </div>
+} @else {
+  <div class="secondary-page">
+    <header class="secondary-header"><a class="brand" href="#top" (click)="account() ? openFeed() : open('login')"><span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span><span>CampusFeed<small>Student Announcements</small></span></a><button class="text-button" type="button" (click)="account() ? openFeed() : open('login')">← Back to {{ account() ? 'feed' : 'sign in' }}</button></header>
+    <main id="top">
+      @if (view() === 'home') {
       <section class="page-heading">
         <p class="kicker">College announcements · Student access</p>
         <h1>Campus information, sent to the right students.</h1>
@@ -63,38 +182,6 @@
         </section>
       </div>
     }
-
-    @if (view() === 'login' || view() === 'register') {
-      <section class="account-section">
-        <p class="kicker">Student access</p>
-        <h1>{{ view() === 'login' ? 'Sign in to CampusFeed' : 'Create your student account' }}</h1>
-        <p class="intro">Your profile helps the system deliver notices meant for your study group and residence.</p>
-        @if (formError()) { <div class="form-alert error" role="alert">{{ formError() }}</div> }
-        @if (view() === 'login') {
-          <form class="account-form login-form" (ngSubmit)="signIn()">
-            <label>Email address<input type="email" name="email" [(ngModel)]="loginModel.email" autocomplete="email" required></label>
-            <label>Password<input type="password" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" required></label>
-            <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
-          </form>
-          <p class="form-switch">New to CampusFeed? <button type="button" (click)="open('register')">Create an account</button></p>
-        } @else {
-          <form class="account-form" (ngSubmit)="register()">
-            <label>Full name<input type="text" name="fullName" [(ngModel)]="registrationModel.fullName" autocomplete="name" maxlength="120" required></label>
-            <label>Student email<input type="email" name="email" [(ngModel)]="registrationModel.email" autocomplete="email" maxlength="254" required></label>
-            <label>Registration number<input type="text" name="registrationNumber" [(ngModel)]="registrationModel.registrationNumber" autocomplete="off" maxlength="40" required></label>
-            <label>Department<select name="departmentId" [(ngModel)]="registrationModel.departmentId" required><option [ngValue]="null" disabled>Choose department</option>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
-            <label>Study level<select name="levelCode" [(ngModel)]="registrationModel.levelCode" required><option value="" disabled>Choose study level</option>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
-            <label>Gender<select name="gender" [(ngModel)]="registrationModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
-            <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
-            <label>Password <span class="field-hint">At least 10 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
-            <p class="privacy-note">Residence is currently self-declared. You can update these details later from your profile.</p>
-            <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
-          </form>
-          <p class="form-switch">Already registered? <button type="button" (click)="open('login')">Sign in</button></p>
-        }
-      </section>
-    }
-
     @if (view() === 'profile') {
       <section class="account-section">
         <p class="kicker">Student profile</p><h1>Your audience details</h1>
@@ -116,6 +203,6 @@
         }
       </section>
     }
-  </main>
-  <footer><span>CampusFeed · College noticeboard project</span><span>Student-first · Staff-managed announcements</span></footer>
-</div>
+    </main>
+  </div>
+}
