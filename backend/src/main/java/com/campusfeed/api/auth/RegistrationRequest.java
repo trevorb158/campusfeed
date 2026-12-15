@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 
 public record RegistrationRequest(
         @NotBlank @Email @Size(max = 254) String email,
-        @NotBlank @Size(min = 10, max = 72) String password,
+        @NotBlank @Size(min = 8, max = 72) String password,
         @NotBlank @Size(max = 120) String fullName,
         @NotBlank @Size(max = 40) String registrationNumber,
         @NotNull Long departmentId,

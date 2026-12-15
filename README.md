@@ -55,6 +55,30 @@ printf 'JWT_SECRET=%s\n' "$(openssl rand -base64 32 | tr -d '\n')" >> .env
 
 The JWT key must remain private. If it is lost, previously issued tokens stop working and users must log in again.
 
+### Local demo accounts
+
+After starting MySQL and the backend once so Flyway has applied the migrations, run
+
+```bash
+./scripts/seed-demo-accounts.sh
+```
+
+The script creates nine local demo accounts. Every seeded account uses `password`. Existing accounts with a matching email or registration number are left unchanged. The script connects to the CampusFeed MySQL container and can be run again safely.
+
+| Email | Role or profile |
+| --- | --- |
+| `demo.ict.l4.hostel@campusfeed.test` | ICT, Level 4, hostel |
+| `demo.ict.l4.outside@campusfeed.test` | ICT, Level 4, outside hostel |
+| `demo.ict.l5.hostel@campusfeed.test` | ICT, Level 5, hostel |
+| `demo.business.l4.hostel@campusfeed.test` | Business, Level 4, hostel |
+| `demo.ict.degree@campusfeed.test` | ICT, degree, outside hostel |
+| `demo.electrical.veta@campusfeed.test` | Electrical Engineering, VETA, hostel |
+| `demo.ict.staff@campusfeed.test` | Department admin, ICT |
+| `demo.unit.staff@campusfeed.test` | Unit admin |
+| `demo.super.admin@campusfeed.test` | Super admin |
+
+Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff currently see a basic workspace. Publishing and scope enforcement are planned for the next phase. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
+
 ## Project structure
 
 - `backend/`: Spring Boot API, JPA domain classes, and Flyway migrations.

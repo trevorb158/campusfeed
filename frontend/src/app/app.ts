@@ -12,7 +12,7 @@ interface Department {
 type StudyCategory = 'VETA' | 'DIPLOMA' | 'DEGREE';
 type Gender = 'FEMALE' | 'MALE' | 'OTHER';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
-type View = 'home' | 'login' | 'register' | 'profile' | 'feed';
+type View = 'home' | 'login' | 'register' | 'profile' | 'feed' | 'staff';
 type FeedFilter = 'ALL' | 'NEWS' | 'ADVERT' | 'SAVED';
 
 interface FeedItem {
@@ -93,6 +93,7 @@ export class App implements OnInit {
   protected readonly search = signal('');
   protected readonly savedIds = signal<number[]>([]);
   protected readonly showPassword = signal(false);
+  protected readonly portal = signal<'Student' | 'Staff'>('Student');
   protected readonly noticeMessage = signal('');
   private feedPage = 0;
 
@@ -165,6 +166,34 @@ export class App implements OnInit {
     this.clearFeedback();
     this.view.set('profile');
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  protected selectPortal(value: 'Student' | 'Staff'): void {
+    this.portal.set(value);
+    if (this.view() === 'register') this.open('login');
+  }
+
+  protected returnToAccount(): void {
+    if (this.account()?.role === 'STUDENT') { this.openFeed(); return; }
+    if (this.account()) {
+      this.view.set('staff');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else this.open('login');
+  }
+
+  private enterAccount(account: Account): void {
+    this.account.set(account);
+    this.loginModel.password = '';
+    if (account.role === 'STUDENT') {
+      this.portal.set('Student');
+      this.fetchProfile();
+    } else {
+      this.portal.set('Staff');
+      this.view.set('staff');
+      this.busy.set(false);
+      this.clearFeedback();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }
 
   protected loginModel = { email: '', password: '' };
@@ -284,8 +313,7 @@ export class App implements OnInit {
     this.http.post<AuthTokenResponse>(`${API}/auth/login`, { email, password }).subscribe({
       next: (response) => {
         if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(TOKEN_KEY, response.accessToken);
-        this.account.set(response.user);
-        this.fetchProfile();
+        this.enterAccount(response.user);
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
@@ -297,12 +325,7 @@ export class App implements OnInit {
   private restoreSession(): void {
     this.http.get<Account>(`${API}/auth/me`).subscribe({
       next: (account) => {
-        if (account.role !== 'STUDENT') {
-          this.signOut();
-          return;
-        }
-        this.account.set(account);
-        this.fetchProfile();
+        this.enterAccount(account);
       },
       error: () => this.signOut(),
     });

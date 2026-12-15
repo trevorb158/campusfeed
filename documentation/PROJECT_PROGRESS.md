@@ -8,6 +8,13 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Local demo accounts
+
+- Seeded six student profiles and three staff accounts in the local MySQL database. The student profiles vary department, level, and residence for audience demonstrations.
+- Added `scripts/seed-demo-accounts.sh` and its SQL file for repeatable local setup. All seeded accounts use `password`, stored as a bcrypt hash. Existing accounts are preserved on repeat runs.
+- Added staff sign-in routing and a basic staff workspace. Publishing and scope enforcement remain to be built.
+- Registration now accepts passwords of eight or more characters for the local demo workflow. The shared password is unsuitable for public deployments. See the README for the account list and setup command.
+
 ## 15 December · Dark interface and student feed
 
 - Rebuilt the sign-in screen with a responsive split layout, account tabs, and a password visibility control. The screen now uses the supplied campus photograph and the college logo in SVG format.
