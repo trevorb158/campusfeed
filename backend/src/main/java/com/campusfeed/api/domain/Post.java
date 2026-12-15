@@ -60,7 +60,7 @@ public class Post {
     private ResidenceStatus targetResidence;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "target_loan_status", length = 16)
+    @Column(name = "target_loan_status", length = 24)
     private LoanStatus targetLoanStatus;
 
     @Column(name = "photo_present", nullable = false)

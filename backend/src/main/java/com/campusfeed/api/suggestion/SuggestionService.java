@@ -89,7 +89,7 @@ public class SuggestionService {
         Prediction residence = prediction.residence();
         if (!valid(residence) || !Set.of("HOSTEL", "NON_HOSTEL").contains(residence.value())) residence = null;
         Prediction loan = prediction.loanStatus();
-        if (!valid(loan) || !Set.of("HESLB", "NO_LOAN", "OTHER_LOAN").contains(loan.value())
+        if (!valid(loan) || !Set.of("HESLB", "PRIVATE", "GOVERNMENT_SPONSORED").contains(loan.value())
                 || loan.confidence() < 0.8) loan = null;
         return new Result(department, study, residence, loan);
     }

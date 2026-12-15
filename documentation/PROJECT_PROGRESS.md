@@ -8,6 +8,13 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Funding and gender choices
+
+- Updated registration and profile forms to offer Male and Female for gender, and Private, HESLB loan and Government sponsored for funding. Both fields are required for new registrations and profile saves.
+- Staff targeting offers the same values, with unrestricted audience options for notices intended for everyone. The funding neural classifier was retrained for the three new categories.
+- Flyway V5 expands the database categories. Existing historical values are preserved without guessing their meaning. Students and staff must choose a current value when editing a record with a previous value.
+- The model still uses synthetic notice wording. Funding information is self-declared and is not verified by the system.
+
 ## 15 December · Funding audience and visible wording
 
 - Added optional self-declared funding status to registration and student profiles. Staff can target HESLB loan recipients, students with no student loan or students with another loan. Unrestricted notices remain available to all eligible students.

@@ -53,7 +53,7 @@ public class UserAccount {
     private ResidenceStatus residence;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "loan_status", nullable = false, length = 16)
+    @Column(name = "loan_status", nullable = false, length = 24)
     private LoanStatus loanStatus = LoanStatus.UNDISCLOSED;
 
     @Column(nullable = false)

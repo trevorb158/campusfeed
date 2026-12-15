@@ -74,9 +74,7 @@ public class StaffNoticeService {
     }
 
     private void revise(Post post, UserAccount author, NoticeRequest request) {
-        if (request.loanStatus() == LoanStatus.UNDISCLOSED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a loan group or leave it unrestricted");
-        }
+        AudienceChoices.validate(request.gender(), request.loanStatus(), false);
         Department department = request.departmentId() == null ? null : departments.findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown department"));
         checkScope(author, department);

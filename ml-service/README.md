@@ -19,7 +19,7 @@ Start the existing backend and frontend as described in the root README. In the 
 1. Text is lowercased and common level spellings such as “Level Four” and “NTA 4” are normalized.
 2. Word and bigram counts are normalized and passed through a 24-unit tanh hidden layer.
 3. Three softmax heads score department, study group and residence independently. A field is withheld when the best class is unrestricted or its score is below 0.65.
-4. A separate 16-unit neural network scores funding wording for HESLB, no student loan or another loan. It withholds suggestions below 0.8 or when the notice is unrestricted.
+4. A separate 16-unit neural network scores funding wording for Private, HESLB loan or Government sponsored. It withholds suggestions below 0.8 or when the notice is unrestricted.
 5. The Spring API validates suggested labels against the campus directory and staff scope. Staff review and save the draft explicitly. Existing backend eligibility rules control delivery.
 
 Scores are model outputs and are not calibrated probabilities of correctness. The training data is synthetic and small. It cannot reliably interpret ambiguous language, negation, multiple audiences or new departments. A missing suggestion does not mean all students. Review every field, especially before publishing an unrestricted notice.
@@ -32,7 +32,7 @@ python3 ml-service/train_loan.py
 python3 -m unittest discover -s ml-service -p 'test_*.py'
 ```
 
-Training uses a fixed random seed and writes `model.json`. The reported held-out accuracy uses a different event title with the same synthetic audience phrases and label combinations. It is a basic implementation check, and cannot measure real campus performance. Collect consented, reviewed examples and evaluate on distinct real notices before deployment. No student records are included in the training set. Funding status is self-declared by students and optional. Undisclosed profiles do not receive funding-restricted notices. The model reads notice text only and does not infer a student’s funding status.
+Training uses a fixed random seed and writes `model.json`. The reported held-out accuracy uses a different event title with the same synthetic audience phrases and label combinations. It is a basic implementation check, and cannot measure real campus performance. Collect consented, reviewed examples and evaluate on distinct real notices before deployment. No student records are included in the training set. Funding type is student-declared. Older profiles with previous funding values keep those values until updated and cannot match notices targeting the new categories. The model reads notice text only and does not infer a student’s funding status.
 
 ## Study for the mentor review
 

@@ -5,17 +5,17 @@ from pathlib import Path
 from model import features, forward, tokens
 
 ROOT = Path(__file__).resolve().parent
-LABELS = ["NONE", "HESLB", "NO_LOAN", "OTHER_LOAN"]
+LABELS = ["NONE", "HESLB", "PRIVATE", "GOVERNMENT_SPONSORED"]
 PHRASES = {
     "NONE": ["all students", "all diploma students", "ICT students", "college hostel residents",
              "students in the library", "everyone at the college"],
     "HESLB": ["HESLB loan recipients", "students with HESLB loans", "government loan beneficiaries",
               "students funded by HESLB", "HESLB funded students", "students receiving government loans"],
-    "NO_LOAN": ["students without any loan", "students with no loan", "self funded students",
-                "students paying their own fees", "students not receiving a loan", "students with no student loan"],
-    "OTHER_LOAN": ["students with a non HESLB loan", "students funded by another loan provider",
-                   "students with private loans", "students receiving loans from other lenders",
-                   "students with loans outside HESLB"],
+    "PRIVATE": ["privately funded students", "students paying their own fees", "self funded students",
+                "students with private sponsorship", "private funding students", "students funded privately"],
+    "GOVERNMENT_SPONSORED": ["government sponsored students", "students sponsored by the government",
+                "students on government sponsorship", "government sponsorship beneficiaries",
+                "students with government sponsorship", "government funded scholarship students"],
 }
 EVENTS = [("Funding briefing", "Attend the briefing"), ("Fee support meeting", "Review the meeting details"),
           ("Student finance session", "Check the session timetable"), ("Accounts office visit", "Contact the accounts office"),

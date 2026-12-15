@@ -39,6 +39,7 @@ public class StudentProfileService {
 
     @Transactional
     public StudentProfileResponse update(Long studentId, StudentProfileRequest request) {
+        com.campusfeed.api.domain.AudienceChoices.validate(request.gender(), request.loanStatus(), true);
         UserAccount student = studentAccount(studentId);
         Department department = departmentRepository.findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown department"));

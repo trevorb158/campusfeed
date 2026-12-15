@@ -53,10 +53,10 @@ NOTICES = [
 FUNDING_NOTICES = [
     ("HESLB records briefing", "HESLB loan recipients are invited to review their records with the accounts office.",
      "NEWS", "", "", "", "class", "HESLB"),
-    ("No-loan fee support meeting", "Students without any loan can attend a meeting about campus fee support resources.",
-     "NEWS", "", "", "", "meeting", "NO_LOAN"),
-    ("Other loan records session", "Students with loans from other lenders can review their funding records at the accounts office.",
-     "NEWS", "", "", "", "class", "OTHER_LOAN"),
+    ("Private funding support meeting", "Privately funded students can attend a meeting about campus fee support resources.",
+     "NEWS", "", "", "", "meeting", "PRIVATE"),
+    ("Government sponsorship records session", "Government sponsored students can review their funding records at the accounts office.",
+     "NEWS", "", "", "", "class", "GOVERNMENT_SPONSORED"),
     ("HESLB student study group", "HESLB loan recipients can register interest in a peer study group.",
      "ADVERT", "", "", "", "class", "HESLB"),
 ]

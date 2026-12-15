@@ -46,7 +46,7 @@ WHERE email IN (
 ORDER BY role, email;
 
 UPDATE users SET loan_status = 'HESLB' WHERE email IN
- ('ict.l4.hostel@campusfeed.test','business.l4.hostel@campusfeed.test','ict.degree@campusfeed.test');
-UPDATE users SET loan_status = 'NO_LOAN' WHERE email IN
- ('ict.l4.outside@campusfeed.test','electrical.veta@campusfeed.test');
-UPDATE users SET loan_status = 'OTHER_LOAN' WHERE email = 'ict.l5.hostel@campusfeed.test';
+ ('ict.l4.hostel@campusfeed.test','business.l4.hostel@campusfeed.test','ict.degree@campusfeed.test') AND loan_status = 'UNDISCLOSED';
+UPDATE users SET loan_status = 'PRIVATE' WHERE email IN
+ ('ict.l4.outside@campusfeed.test','electrical.veta@campusfeed.test') AND loan_status = 'UNDISCLOSED';
+UPDATE users SET loan_status = 'GOVERNMENT_SPONSORED' WHERE email = 'ict.l5.hostel@campusfeed.test' AND loan_status = 'UNDISCLOSED';

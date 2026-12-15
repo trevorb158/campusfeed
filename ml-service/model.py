@@ -70,7 +70,7 @@ def predict(model, text, threshold=0.65):
         }
     return result
 
-LOAN_LABELS = ["NONE", "HESLB", "NO_LOAN", "OTHER_LOAN"]
+LOAN_LABELS = ["NONE", "HESLB", "PRIVATE", "GOVERNMENT_SPONSORED"]
 
 
 def predict_loan(model, text, threshold=0.8):

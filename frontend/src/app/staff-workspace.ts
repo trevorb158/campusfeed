@@ -147,7 +147,9 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   }
 
   protected loanLabel(value: string): string {
-    return value === 'HESLB' ? 'HESLB loan' : value === 'NO_LOAN' ? 'No student loan' : 'Other loan';
+    return value === 'HESLB' ? 'HESLB loan' : value === 'PRIVATE' ? 'Private'
+      : value === 'GOVERNMENT_SPONSORED' ? 'Government sponsored'
+      : value === 'NO_LOAN' ? 'No student loan (previous)' : 'Other loan (previous)';
   }
 
   protected percent(confidence: number): string { return Math.round(confidence * 100) + '%'; }
@@ -180,8 +182,13 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     document.getElementById('notice-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  protected validAudience(): boolean {
+    return ['', 'MALE', 'FEMALE'].includes(this.form.gender)
+      && ['', 'PRIVATE', 'HESLB', 'GOVERNMENT_SPONSORED'].includes(this.form.loanStatus);
+  }
+
   protected save(): void {
-    if (this.busy()) return;
+    if (this.busy() || !this.validAudience()) return;
     this.error.set('');
     this.message.set('');
     this.busy.set(true);

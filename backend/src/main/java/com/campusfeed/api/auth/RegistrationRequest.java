@@ -17,5 +17,5 @@ public record RegistrationRequest(
         @NotBlank @Size(max = 10) String levelCode,
         @NotNull Gender gender,
         @NotNull ResidenceStatus residence,
-        LoanStatus loanStatus) {
+        @NotNull LoanStatus loanStatus) {
 }

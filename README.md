@@ -91,7 +91,7 @@ Enter a notice title and content, then select **Suggest audience with AI**. Revi
 
 ### Funding audience
 
-Students can optionally select HESLB loan, no student loan, another loan or prefer not to say in their profile. Staff can target the first three groups or leave funding unrestricted. The AI can suggest a funding field from notice text. The backend applies the saved profile value when filtering notices and photos. Funding status is self-declared and has not been verified.
+Students select Private, HESLB loan or Government sponsored in their profile, and Male or Female for gender. Staff can target these values or leave each field unrestricted. The AI can suggest a funding type from notice text. The backend applies the saved profile value when filtering notices and photos. Funding is student-declared and has not been verified. Older values remain in existing records until explicitly updated.
 
 ### Notice photos and a larger sample feed
 

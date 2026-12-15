@@ -12,9 +12,9 @@ interface Department {
 }
 
 type StudyCategory = 'VETA' | 'DIPLOMA' | 'DEGREE';
-type Gender = 'FEMALE' | 'MALE' | 'OTHER';
+type Gender = 'FEMALE' | 'MALE';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
-type LoanStatus = 'HESLB' | 'NO_LOAN' | 'OTHER_LOAN' | 'UNDISCLOSED';
+type LoanStatus = 'PRIVATE' | 'HESLB' | 'GOVERNMENT_SPONSORED';
 type View = 'home' | 'login' | 'register' | 'profile' | 'feed' | 'staff';
 type FeedFilter = 'ALL' | 'NEWS' | 'ADVERT' | 'SAVED';
 
@@ -58,9 +58,9 @@ interface StudentProfile {
   levelCode: string;
   levelDisplayName: string;
   studyCategory: StudyCategory;
-  gender: Gender;
+  gender: Gender | 'OTHER';
   residence: ResidenceStatus;
-  loanStatus: LoanStatus;
+  loanStatus: LoanStatus | 'NO_LOAN' | 'OTHER_LOAN' | 'UNDISCLOSED';
   residenceIsStudentDeclared: boolean;
 }
 
@@ -211,17 +211,17 @@ export class App implements OnInit {
     registrationNumber: '',
     departmentId: null as number | null,
     levelCode: '',
-    gender: 'FEMALE' as Gender,
+    gender: '' as Gender | '',
     residence: 'HOSTEL' as ResidenceStatus,
-    loanStatus: 'UNDISCLOSED' as LoanStatus,
+    loanStatus: '' as LoanStatus | '',
   };
   protected profileModel = {
     fullName: '',
     departmentId: null as number | null,
     levelCode: '',
-    gender: 'FEMALE' as Gender,
+    gender: '' as Gender | '',
     residence: 'HOSTEL' as ResidenceStatus,
-    loanStatus: 'UNDISCLOSED' as LoanStatus,
+    loanStatus: '' as LoanStatus | '',
   };
 
   ngOnInit(): void {
@@ -266,6 +266,10 @@ export class App implements OnInit {
 
   protected register(): void {
     this.clearFeedback();
+    if (!this.registrationModel.gender || !this.registrationModel.loanStatus) {
+      this.formError.set('Select a gender and funding type.');
+      return;
+    }
     this.busy.set(true);
     this.http.post<Account>(`${API}/auth/register`, {
       ...this.registrationModel,
@@ -283,6 +287,10 @@ export class App implements OnInit {
 
   protected updateProfile(): void {
     this.clearFeedback();
+    if (!this.profileModel.gender || !this.profileModel.loanStatus) {
+      this.formError.set('Select a gender and funding type.');
+      return;
+    }
     this.busy.set(true);
     this.http.put<StudentProfile>(`${API}/students/me/profile`, {
       ...this.profileModel,
@@ -294,9 +302,9 @@ export class App implements OnInit {
           fullName: profile.fullName,
           departmentId: profile.departmentId,
           levelCode: profile.levelCode,
-          gender: profile.gender,
+          gender: profile.gender === 'MALE' || profile.gender === 'FEMALE' ? profile.gender : '',
           residence: profile.residence,
-          loanStatus: profile.loanStatus ?? 'UNDISCLOSED',
+          loanStatus: profile.loanStatus === 'PRIVATE' || profile.loanStatus === 'HESLB' || profile.loanStatus === 'GOVERNMENT_SPONSORED' ? profile.loanStatus : '',
         };
         this.formMessage.set('Profile saved. Your residence is student-declared.');
         this.busy.set(false);
@@ -350,9 +358,9 @@ export class App implements OnInit {
           fullName: profile.fullName,
           departmentId: profile.departmentId,
           levelCode: profile.levelCode,
-          gender: profile.gender,
+          gender: profile.gender === 'MALE' || profile.gender === 'FEMALE' ? profile.gender : '',
           residence: profile.residence,
-          loanStatus: profile.loanStatus ?? 'UNDISCLOSED',
+          loanStatus: profile.loanStatus === 'PRIVATE' || profile.loanStatus === 'HESLB' || profile.loanStatus === 'GOVERNMENT_SPONSORED' ? profile.loanStatus : '',
         };
         try {
           const saved = JSON.parse(localStorage.getItem(`campusfeed.saved.${profile.id}`) ?? '[]');

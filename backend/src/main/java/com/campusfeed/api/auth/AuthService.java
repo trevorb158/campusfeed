@@ -59,6 +59,7 @@ public class AuthService {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is too long when encoded");
         }
+        com.campusfeed.api.domain.AudienceChoices.validate(request.gender(), request.loanStatus(), true);
         String email = normalizeEmail(request.email());
         String registrationNumber = request.registrationNumber().trim().toUpperCase(Locale.ROOT);
         if (userAccountRepository.existsByEmail(email)) {

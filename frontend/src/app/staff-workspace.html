@@ -54,10 +54,11 @@
             <optgroup label="Specific level">@for (level of levels(); track level.code) { <option [value]="'level:' + level.code">{{ level.displayName }}</option> }</optgroup>
           </select></label>
           <label>Residence<select name="residence" [(ngModel)]="form.residence"><option value="">Any residence</option><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside hostel</option></select></label>
-          <label>Funding status<select name="loanStatus" [(ngModel)]="form.loanStatus"><option value="">Any funding status</option><option value="HESLB">HESLB loan</option><option value="NO_LOAN">No student loan</option><option value="OTHER_LOAN">Other loan</option></select></label>
-          <label>Gender<select name="gender" [(ngModel)]="form.gender"><option value="">Any gender</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other / prefer not to say</option></select></label>
+          <label>Funding status<select name="loanStatus" [(ngModel)]="form.loanStatus"><option value="">Any funding status</option>@if (form.loanStatus === 'NO_LOAN' || form.loanStatus === 'OTHER_LOAN') { <option [value]="form.loanStatus" disabled>Previous funding type</option> }<option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
+          <label>Gender<select name="gender" [(ngModel)]="form.gender"><option value="">Any gender</option>@if (form.gender === 'OTHER') { <option value="OTHER" disabled>Previous gender selection</option> }<option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
           <label class="wide">Expiry <span class="hint">Optional, using local time</span><input type="datetime-local" name="expiresAt" [(ngModel)]="form.expiresAt"></label>
-          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid">{{ busy() ? 'Saving…' : 'Save draft' }}</button>
+          @if (!validAudience()) { <p class="hint wide" role="status">Choose a current audience option or explicitly select Any before saving.</p> }
+          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid || !validAudience()">{{ busy() ? 'Saving…' : 'Save draft' }}</button>
             @if (editingId() !== null) { <button type="button" class="secondary-button" (click)="reset()">Cancel edit</button> }
           </div>
         </form>
