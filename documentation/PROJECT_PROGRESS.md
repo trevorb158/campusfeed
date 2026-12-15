@@ -8,13 +8,6 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
-## 15 December · Interface polish
-
-- Reviewed sign-in and registration, student feed and navigation, directory, profile, and staff publishing screens. Simplified headings, labels, surfaces and controls, and removed decorative gradients, glows, repeated badges and the fictional preview notice.
-- Kept the supplied ATC logo and campus photograph. The interface uses the selected forest green, bordo and cream palette, with bordo for primary actions.
-- Added short transitions for controls and notice or feedback appearances. Reduced-motion preferences are respected, including when returning to the staff editor. Mobile navigation now includes the directory.
-- The Angular production build passed. The interface changes do not alter audience matching or the planned neural suggestion workflow.
-
 ## 15 December · Staff publishing
 
 - Added a staff workspace for composing and editing drafts, reviewing audiences, publishing, and archiving notices. Published notices appear in eligible student feeds until expiry or archival.
