@@ -30,7 +30,7 @@ public class FeedService {
                 || student.getGender() == null || student.getResidence() == null) return false;
         return postRepository.findEligibleForStudent(postId, student.getDepartment().getId(),
                 student.getLevel().getCode(), student.getLevel().getCategory(), student.getGender(),
-                student.getResidence(), LocalDateTime.now(), org.springframework.data.domain.PageRequest.of(0, 1))
+                student.getResidence(), student.getLoanStatus(), LocalDateTime.now(), org.springframework.data.domain.PageRequest.of(0, 1))
                 .hasContent();
     }
 
@@ -55,6 +55,7 @@ public class FeedService {
                 student.getLevel().getCategory(),
                 student.getGender(),
                 student.getResidence(),
+                student.getLoanStatus(),
                 LocalDateTime.now(),
                 pageable);
     }

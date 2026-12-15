@@ -39,13 +39,13 @@ def main():
     ict = next((department['id'] for department in departments if department['code'] == 'ICT'), None)
     if ict is None:
         raise SystemExit('ICT department is missing. Apply Flyway migrations first.')
-    publish('demo.ict.staff@campusfeed.test', {
-        'title': '[Demo] ICT Level 4 hostel briefing',
+    publish('ict.staff@campusfeed.test', {
+        'title': 'ICT Level 4 hostel briefing',
         'body': 'Demonstration notice for ICT Level 4 students staying in the college hostel.',
         'type': 'NEWS', 'departmentId': ict, 'levelCode': 'L4', 'residence': 'HOSTEL',
     })
-    publish('demo.super.admin@campusfeed.test', {
-        'title': '[Demo] College noticeboard introduction',
+    publish('super.admin@campusfeed.test', {
+        'title': 'College noticeboard introduction',
         'body': 'This demonstration notice is available to all student profiles.',
         'type': 'NEWS',
     })

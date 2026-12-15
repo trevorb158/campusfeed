@@ -35,7 +35,7 @@ NOTICES = [
     ("Hostel study room hours", "College hostel residents can review the proposed study room opening hours with the residence team.", "NEWS", "", "", "HOSTEL", "hostel"),
     ("ICT Level Five lab briefing", "ICT Level Five students should attend the briefing on lab workstation procedures.", "NEWS", "ICT", "level:L5", "", "lab"),
     ("College sports fixtures", "All students can view the proposed football and basketball fixtures at the sports office.", "NEWS", "", "", "", "football"),
-    ("Campus lunch menu", "The demonstration canteen menu includes ugali, vegetables, beans and grilled chicken for students.", "ADVERT", "", "", "", "food"),
+    ("Campus lunch menu", "The canteen menu includes ugali, vegetables, beans and grilled chicken for students.", "ADVERT", "", "", "", "food"),
     ("Basketball practice sign-up", "All students interested in basketball can register their interest with the sports office.", "ADVERT", "", "", "", "basketball"),
     ("ICT coding study group", "ICT diploma students are invited to a peer coding study group in the computer lab.", "ADVERT", "ICT", "category:DIPLOMA", "", "lab"),
     ("Hostel reading group", "Students staying in college hostels can join an evening reading group in the shared study room.", "ADVERT", "", "", "HOSTEL", "hostel"),
@@ -47,6 +47,18 @@ NOTICES = [
     ("ICT Level Four peer tutoring", "ICT Level Four students living outside the hostel can join a daytime peer tutoring session.", "ADVERT", "ICT", "level:L4", "NON_HOSTEL", "lab"),
     ("Canteen meal feedback", "All students can share feedback about the sample lunch menu with the canteen team.", "ADVERT", "", "", "", "food"),
     ("Degree presentation practice", "Degree students can join a practice session on presenting project work to classmates.", "ADVERT", "", "category:DEGREE", "", "meeting"),
+]
+
+
+FUNDING_NOTICES = [
+    ("HESLB records briefing", "HESLB loan recipients are invited to review their records with the accounts office.",
+     "NEWS", "", "", "", "class", "HESLB"),
+    ("No-loan fee support meeting", "Students without any loan can attend a meeting about campus fee support resources.",
+     "NEWS", "", "", "", "meeting", "NO_LOAN"),
+    ("Other loan records session", "Students with loans from other lenders can review their funding records at the accounts office.",
+     "NEWS", "", "", "", "class", "OTHER_LOAN"),
+    ("HESLB student study group", "HESLB loan recipients can register interest in a peer study group.",
+     "ADVERT", "", "", "", "class", "HESLB"),
 ]
 
 
@@ -81,15 +93,14 @@ def main():
 
     departments = {d["code"]: d["id"] for d in call("/meta/departments")}
     sessions = {}
-    for email in ("demo.ict.staff@campusfeed.test", "demo.super.admin@campusfeed.test"):
+    for email in ("ict.staff@campusfeed.test", "super.admin@campusfeed.test"):
         token = call("/auth/login", data={"email": email, "password": "password"})["accessToken"]
         sessions[email] = (token, {n["title"]: n for n in call("/staff/notices", token)})
 
     count = 0
-    for title, body, kind, department, study, residence, photo in NOTICES:
-        title = "[Demo] " + title
-        body = "Illustrative demo notice. " + body
-        email = "demo.ict.staff@campusfeed.test" if department == "ICT" else "demo.super.admin@campusfeed.test"
+    rows = [row + ("",) for row in NOTICES] + FUNDING_NOTICES
+    for title, body, kind, department, study, residence, photo, loan in rows:
+        email = "ict.staff@campusfeed.test" if department == "ICT" else "super.admin@campusfeed.test"
         token, existing = sessions[email]
         prior = existing.get(title)
         if prior and prior["status"] != "DRAFT":
@@ -101,6 +112,7 @@ def main():
         suggested_department = suggestion.get("department") or {}
         suggested_study = suggestion.get("studyTarget") or {}
         suggested_residence = suggestion.get("residence") or {}
+        suggested_loan = suggestion.get("loanStatus") or {}
         matched = []
         if department and suggested_department.get("code") == department:
             matched.append("department")
@@ -108,6 +120,8 @@ def main():
             matched.append("study")
         if residence and suggested_residence.get("value") == residence:
             matched.append("residence")
+        if loan and suggested_loan.get("value") == loan:
+            matched.append("funding")
         # Use matching model fields after review; retain the reviewed target for
         # missing or conflicting suggestions so demo delivery stays predictable.
         reviewed_study = suggested_study["value"] if "study" in matched else study
@@ -118,7 +132,8 @@ def main():
                    "departmentId": department_id,
                    "levelCode": reviewed_study[6:] if reviewed_study.startswith("level:") else None,
                    "category": reviewed_study[9:] if reviewed_study.startswith("category:") else None,
-                   "residence": reviewed_residence or None}
+                   "residence": reviewed_residence or None,
+                   "loanStatus": suggested_loan["value"] if "funding" in matched else loan or None}
         draft = call(f"/staff/notices/{prior['id']}", token, payload, "PUT") if prior else call("/staff/notices", token, payload)
         upload(draft["id"], token, photo)
         call(f"/staff/notices/{draft['id']}/publish", token, {})

@@ -67,15 +67,15 @@ The script creates nine local demo accounts. Every seeded account uses `password
 
 | Email | Role or profile |
 | --- | --- |
-| `demo.ict.l4.hostel@campusfeed.test` | ICT, Level 4, hostel |
-| `demo.ict.l4.outside@campusfeed.test` | ICT, Level 4, outside hostel |
-| `demo.ict.l5.hostel@campusfeed.test` | ICT, Level 5, hostel |
-| `demo.business.l4.hostel@campusfeed.test` | Business, Level 4, hostel |
-| `demo.ict.degree@campusfeed.test` | ICT, degree, outside hostel |
-| `demo.electrical.veta@campusfeed.test` | Electrical Engineering, VETA, hostel |
-| `demo.ict.staff@campusfeed.test` | Department admin, ICT |
-| `demo.unit.staff@campusfeed.test` | Unit admin |
-| `demo.super.admin@campusfeed.test` | Super admin |
+| `ict.l4.hostel@campusfeed.test` | ICT, Level 4, hostel |
+| `ict.l4.outside@campusfeed.test` | ICT, Level 4, outside hostel |
+| `ict.l5.hostel@campusfeed.test` | ICT, Level 5, hostel |
+| `business.l4.hostel@campusfeed.test` | Business, Level 4, hostel |
+| `ict.degree@campusfeed.test` | ICT, degree, outside hostel |
+| `electrical.veta@campusfeed.test` | Electrical Engineering, VETA, hostel |
+| `ict.staff@campusfeed.test` | Department admin, ICT |
+| `unit.staff@campusfeed.test` | Unit admin |
+| `super.admin@campusfeed.test` | Super admin |
 
 Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff can now save drafts, review their audience, publish, and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can currently publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
 
@@ -89,17 +89,21 @@ python3 ml-service/server.py
 
 Enter a notice title and content, then select **Suggest audience with AI**. Review and apply the suggested fields before saving. If the service is unavailable, staff can still select the audience manually. See [the model guide](ml-service/README.md) for training, limitations and tests.
 
-### Notice photos and a larger demo feed
+### Funding audience
+
+Students can optionally select HESLB loan, no student loan, another loan or prefer not to say in their profile. Staff can target the first three groups or leave funding unrestricted. The AI can suggest a funding field from notice text. The backend applies the saved profile value when filtering notices and photos. Funding status is self-declared and has not been verified.
+
+### Notice photos and a larger sample feed
 
 Staff can attach one JPEG or PNG (up to 5 MB) to a draft, preview it, replace it or remove it before publishing. Photo access follows the notice's audience rules. The local database migration runs at backend startup.
 
-The local database has 24 labelled demo notices and adverts. To repeat the setup on a fresh local database, start MySQL, the backend, the neural service and seed the demo accounts first. Place the supplied illustrative images under `frontend/public` using the filenames listed in `scripts/seed-rich-demo-notices.py`, then run
+The local database was populated with 28 sample notices and adverts, including four funding-related notices. To repeat the setup on a fresh local database, start MySQL, the backend, the neural service and seed the demo accounts first. Place the supplied illustrative images under `frontend/public` using the filenames listed in `scripts/seed-rich-demo-notices.py`, then run
 
 ```bash
 python3 scripts/seed-rich-demo-notices.py
 ```
 
-The script skips existing published titles. It requests AI suggestions and uses only suggestions that match the reviewed demo targets. The photos are local illustrations; verify image permissions before public use.
+The script skips existing published titles. Local sample account addresses no longer include the old prefix. Previous sign-in addresses remain accepted as aliases. It requests AI suggestions and uses only suggestions that match the reviewed demo targets. The photos are local illustrations; verify image permissions before public use.
 
 ### Demonstrate audience filtering
 
@@ -109,7 +113,7 @@ With the backend running, optionally publish two labelled demo notices through t
 python3 scripts/seed-demo-notices.py
 ```
 
-The script leaves existing notices with the same titles unchanged. It publishes one notice for ICT Level 4 hostel students and one for all students. Sign in as `demo.ict.l4.hostel@campusfeed.test`, then as `demo.ict.l4.outside@campusfeed.test` to compare feeds. Both use `password`.
+The script leaves existing notices with the same titles unchanged. It publishes one notice for ICT Level 4 hostel students and one for all students. Sign in as `ict.l4.hostel@campusfeed.test`, then as `ict.l4.outside@campusfeed.test` to compare feeds. Both use `password`.
 
 Staff API routes are `GET` and `POST /api/staff/notices`, `PUT /api/staff/notices/{id}`, and `POST /api/staff/notices/{id}/publish` or `/archive`. Students read `GET /api/students/me/feed?page=0`. Staff can manage only their own notices. A draft may be edited before publishing. Archiving removes a notice from student feeds.
 

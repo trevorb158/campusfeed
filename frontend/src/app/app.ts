@@ -14,6 +14,7 @@ interface Department {
 type StudyCategory = 'VETA' | 'DIPLOMA' | 'DEGREE';
 type Gender = 'FEMALE' | 'MALE' | 'OTHER';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
+type LoanStatus = 'HESLB' | 'NO_LOAN' | 'OTHER_LOAN' | 'UNDISCLOSED';
 type View = 'home' | 'login' | 'register' | 'profile' | 'feed' | 'staff';
 type FeedFilter = 'ALL' | 'NEWS' | 'ADVERT' | 'SAVED';
 
@@ -59,6 +60,7 @@ interface StudentProfile {
   studyCategory: StudyCategory;
   gender: Gender;
   residence: ResidenceStatus;
+  loanStatus: LoanStatus;
   residenceIsStudentDeclared: boolean;
 }
 
@@ -211,6 +213,7 @@ export class App implements OnInit {
     levelCode: '',
     gender: 'FEMALE' as Gender,
     residence: 'HOSTEL' as ResidenceStatus,
+    loanStatus: 'UNDISCLOSED' as LoanStatus,
   };
   protected profileModel = {
     fullName: '',
@@ -218,6 +221,7 @@ export class App implements OnInit {
     levelCode: '',
     gender: 'FEMALE' as Gender,
     residence: 'HOSTEL' as ResidenceStatus,
+    loanStatus: 'UNDISCLOSED' as LoanStatus,
   };
 
   ngOnInit(): void {
@@ -292,6 +296,7 @@ export class App implements OnInit {
           levelCode: profile.levelCode,
           gender: profile.gender,
           residence: profile.residence,
+          loanStatus: profile.loanStatus ?? 'UNDISCLOSED',
         };
         this.formMessage.set('Profile saved. Your residence is student-declared.');
         this.busy.set(false);
@@ -347,6 +352,7 @@ export class App implements OnInit {
           levelCode: profile.levelCode,
           gender: profile.gender,
           residence: profile.residence,
+          loanStatus: profile.loanStatus ?? 'UNDISCLOSED',
         };
         try {
           const saved = JSON.parse(localStorage.getItem(`campusfeed.saved.${profile.id}`) ?? '[]');

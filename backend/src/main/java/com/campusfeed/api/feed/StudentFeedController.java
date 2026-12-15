@@ -40,7 +40,7 @@ public class StudentFeedController {
         static FeedItem from(Post post) {
             boolean unrestricted = post.getTargetDepartment() == null && post.getTargetLevel() == null
                     && post.getTargetCategory() == null && post.getTargetGender() == null
-                    && post.getTargetResidence() == null;
+                    && post.getTargetResidence() == null && post.getTargetLoanStatus() == null;
             return new FeedItem(post.getId(), post.getTitle(), post.getBody(), post.getType(),
                     post.getAuthor().getFullName(), post.getPublishedAt(), post.getExpiresAt(),
                     unrestricted ? "All students" : "Targeted notice", post.isPhotoPresent());

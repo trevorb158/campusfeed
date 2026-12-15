@@ -59,6 +59,10 @@ public class Post {
     @Column(name = "target_residence", length = 20)
     private ResidenceStatus targetResidence;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_loan_status", length = 16)
+    private LoanStatus targetLoanStatus;
+
     @Column(name = "photo_present", nullable = false)
     private boolean photoPresent;
 
@@ -86,7 +90,7 @@ public class Post {
 
     public void revise(String title, String body, PostType type, Department department,
                        StudyLevel level, StudyCategory category, Gender gender,
-                       ResidenceStatus residence, LocalDateTime expiresAt) {
+                       ResidenceStatus residence, LoanStatus loanStatus, LocalDateTime expiresAt) {
         if (status != PostStatus.DRAFT) throw new IllegalStateException("Only drafts can be edited");
         this.title = title;
         this.body = body;
@@ -96,6 +100,7 @@ public class Post {
         this.targetCategory = category;
         this.targetGender = gender;
         this.targetResidence = residence;
+        this.targetLoanStatus = loanStatus;
         this.expiresAt = expiresAt;
     }
 
@@ -124,6 +129,7 @@ public class Post {
     public StudyLevel getTargetLevel() { return targetLevel; }
     public StudyCategory getTargetCategory() { return targetCategory; }
     public Gender getTargetGender() { return targetGender; }
+    public LoanStatus getTargetLoanStatus() { return targetLoanStatus; }
     public ResidenceStatus getTargetResidence() { return targetResidence; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getPublishedAt() { return publishedAt; }

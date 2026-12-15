@@ -80,7 +80,7 @@ public class AuthService {
                 department,
                 level,
                 request.gender(),
-                request.residence());
+                request.residence(), request.loanStatus());
         try {
             return AccountResponse.from(userAccountRepository.save(student));
         } catch (DataIntegrityViolationException exception) {
@@ -93,7 +93,8 @@ public class AuthService {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
-        UserAccount account = userAccountRepository.findByEmail(normalizeEmail(request.email()))
+        String email = normalizeEmail(request.email());
+        UserAccount account = userAccountRepository.findByEmail(email)
                 .filter(UserAccount::isEnabled)
                 .filter(user -> passwordEncoder.matches(request.password(), user.getPasswordHash()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
@@ -123,7 +124,17 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account is unavailable"));
     }
 
+    private static final java.util.Set<String> SEED_ALIASES = java.util.Set.of(
+            "ict.l4.hostel@campusfeed.test", "ict.l4.outside@campusfeed.test",
+            "ict.l5.hostel@campusfeed.test", "business.l4.hostel@campusfeed.test",
+            "ict.degree@campusfeed.test", "electrical.veta@campusfeed.test",
+            "ict.staff@campusfeed.test", "unit.staff@campusfeed.test", "super.admin@campusfeed.test");
+
     private String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
+        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        if (normalized.startsWith("demo.") && SEED_ALIASES.contains(normalized.substring(5))) {
+            return normalized.substring(5);
+        }
+        return normalized;
     }
 }

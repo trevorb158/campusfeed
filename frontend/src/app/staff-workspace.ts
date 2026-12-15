@@ -9,17 +9,18 @@ interface Level { code: string; displayName: string; category: string; }
 interface Notice {
   id: number; title: string; body: string; type: string; status: string; photoPresent: boolean;
   departmentId: number | null; levelCode: string | null; category: string | null;
-  gender: string | null; residence: string | null; expiresAt: string | null; publishedAt: string | null;
+  gender: string | null; residence: string | null; loanStatus: string | null; expiresAt: string | null; publishedAt: string | null;
 }
 interface Prediction { value: string; confidence: number; }
 interface Suggestions {
   department: { id: number; code: string; confidence: number } | null;
   studyTarget: Prediction | null;
   residence: Prediction | null;
+  loanStatus: Prediction | null;
 }
 interface NoticeForm {
   title: string; body: string; type: string; departmentId: number | null;
-  studyTarget: string; gender: string; residence: string; expiresAt: string;
+  studyTarget: string; gender: string; residence: string; loanStatus: string; expiresAt: string;
 }
 
 @Component({
@@ -115,7 +116,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
         this.suggesting.set(false);
         if (version !== this.suggestionVersion) return;
         this.suggestions.set(result);
-        if (!result.department && !result.studyTarget && !result.residence) {
+        if (!result.department && !result.studyTarget && !result.residence && !result.loanStatus) {
           this.suggestionMessage.set('No confident suggestions. Select the audience manually.');
         }
       },
@@ -134,6 +135,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     }
     if (suggestion.studyTarget) this.form.studyTarget = suggestion.studyTarget.value;
     if (suggestion.residence) this.form.residence = suggestion.residence.value;
+    if (suggestion.loanStatus) this.form.loanStatus = suggestion.loanStatus.value;
     this.suggestions.set(null);
     this.suggestionMessage.set('Suggestions applied. Review the audience fields before saving.');
   }
@@ -142,6 +144,10 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     const [kind, code] = value.split(':');
     if (kind === 'level') return this.levels().find(level => level.code === code)?.displayName ?? code;
     return code === 'VETA' ? 'VETA' : code === 'DIPLOMA' ? 'Diploma' : 'Degree';
+  }
+
+  protected loanLabel(value: string): string {
+    return value === 'HESLB' ? 'HESLB loan' : value === 'NO_LOAN' ? 'No student loan' : 'Other loan';
   }
 
   protected percent(confidence: number): string { return Math.round(confidence * 100) + '%'; }
@@ -166,7 +172,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.form = {
       title: notice.title, body: notice.body, type: notice.type, departmentId: notice.departmentId,
       studyTarget: notice.levelCode ? `level:${notice.levelCode}` : notice.category ? `category:${notice.category}` : '',
-      gender: notice.gender ?? '', residence: notice.residence ?? '', expiresAt: notice.expiresAt?.slice(0, 16) ?? '',
+      gender: notice.gender ?? '', residence: notice.residence ?? '', loanStatus: notice.loanStatus ?? '', expiresAt: notice.expiresAt?.slice(0, 16) ?? '',
     };
     this.error.set('');
     this.message.set('Editing draft. Save your changes before publishing.');
@@ -184,7 +190,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
       title: this.form.title, body: this.form.body, type: this.form.type,
       departmentId: this.form.departmentId, levelCode: kind === 'level' ? value : null,
       category: kind === 'category' ? value : null, gender: this.form.gender || null,
-      residence: this.form.residence || null, expiresAt: this.form.expiresAt || null,
+      residence: this.form.residence || null, loanStatus: this.form.loanStatus || null, expiresAt: this.form.expiresAt || null,
     };
     const id = this.editingId();
     const request = id === null ? this.http.post<Notice>(this.api, payload) : this.http.put<Notice>(`${this.api}/${id}`, payload);
@@ -244,11 +250,11 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   protected audienceText(notice: Notice): string {
     const department = this.departments().find(d => d.id === notice.departmentId)?.name;
     const level = this.levels().find(l => l.code === notice.levelCode)?.displayName;
-    return [department, level ?? notice.category, notice.gender, notice.residence].filter(Boolean).join(' · ') || 'All students';
+    return [department, level ?? notice.category, notice.gender, notice.residence, notice.loanStatus ? this.loanLabel(notice.loanStatus) : null].filter(Boolean).join(' · ') || 'All students';
   }
 
   private emptyForm(): NoticeForm {
-    return { title: '', body: '', type: 'NEWS', departmentId: null, studyTarget: '', gender: '', residence: '', expiresAt: '' };
+    return { title: '', body: '', type: 'NEWS', departmentId: null, studyTarget: '', gender: '', residence: '', loanStatus: '', expiresAt: '' };
   }
 
   private describe(error: HttpErrorResponse): string {

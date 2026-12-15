@@ -45,7 +45,7 @@ public class StudentProfileService {
         StudyLevel level = studyLevelRepository.findByCode(request.levelCode().trim().toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown study level"));
         student.updateStudentProfile(
-                request.fullName().trim(), department, level, request.gender(), request.residence());
+                request.fullName().trim(), department, level, request.gender(), request.residence(), request.loanStatus());
         return StudentProfileResponse.from(userAccountRepository.save(student));
     }
 

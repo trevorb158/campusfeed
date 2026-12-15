@@ -45,8 +45,7 @@ def forward(model, vector):
     hidden = [math.tanh(b + sum(model["weights"][i][h] * v for i, v in vector))
               for h, b in enumerate(model["bias"])]
     outputs = {}
-    for name, labels in HEADS.items():
-        layer = model["heads"][name]
+    for name, layer in model["heads"].items():
         logits = [b + sum(w * h for w, h in zip(row, hidden))
                   for row, b in zip(layer["weights"], layer["bias"])]
         peak = max(logits)
@@ -70,3 +69,17 @@ def predict(model, text, threshold=0.65):
             "confidence": round(confidence, 3),
         }
     return result
+
+LOAN_LABELS = ["NONE", "HESLB", "NO_LOAN", "OTHER_LOAN"]
+
+
+def predict_loan(model, text, threshold=0.8):
+    vector = features(text, model["vocabulary"])
+    if not vector:
+        return {"value": None, "confidence": None}
+    _, outputs = forward(model, vector)
+    probabilities = outputs["loanStatus"]
+    index = max(range(len(LOAN_LABELS)), key=probabilities.__getitem__)
+    value, confidence = LOAN_LABELS[index], probabilities[index]
+    return {"value": value if value != "NONE" and confidence >= threshold else None,
+            "confidence": round(confidence, 3)}

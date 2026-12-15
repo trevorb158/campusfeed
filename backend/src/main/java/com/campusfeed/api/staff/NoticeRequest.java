@@ -1,5 +1,6 @@
 package com.campusfeed.api.staff;
 
+import com.campusfeed.api.domain.LoanStatus;
 import com.campusfeed.api.domain.Gender;
 import com.campusfeed.api.domain.PostType;
 import com.campusfeed.api.domain.ResidenceStatus;
@@ -18,4 +19,5 @@ public record NoticeRequest(
         StudyCategory category,
         Gender gender,
         ResidenceStatus residence,
+        LoanStatus loanStatus,
         LocalDateTime expiresAt) {}

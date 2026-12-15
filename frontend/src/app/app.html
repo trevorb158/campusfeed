@@ -60,9 +60,10 @@
             <label>Department<select name="departmentId" [(ngModel)]="registrationModel.departmentId" required><option [ngValue]="null" disabled>Choose department</option>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
             <label>Study level<select name="levelCode" [(ngModel)]="registrationModel.levelCode" required><option value="" disabled>Choose study level</option>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
             <label>Gender<select name="gender" [(ngModel)]="registrationModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
+            <label>Funding status<select name="loanStatus" [(ngModel)]="registrationModel.loanStatus"><option value="UNDISCLOSED">Prefer not to say</option><option value="HESLB">HESLB loan</option><option value="NO_LOAN">No student loan</option><option value="OTHER_LOAN">Other loan</option></select></label>
             <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
             <label>Password <span class="field-hint">At least 8 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-            <p class="privacy-note">Residence is currently self-declared. You can update these details later from your profile.</p>
+            <p class="privacy-note">Residence and funding status are self-declared. Funding status is optional and is used to match notices.</p>
             <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
           </form>
         }
@@ -114,7 +115,7 @@
       <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button>
     </main>
     <aside class="context-panel">
-      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> }</section>
+      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span><span>{{ student.loanStatus === 'HESLB' ? 'HESLB loan' : student.loanStatus === 'NO_LOAN' ? 'No student loan' : student.loanStatus === 'OTHER_LOAN' ? 'Other loan' : 'Funding status not shared' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> }</section>
       <section class="context-card"><p class="eyebrow">Directory</p><h2>Campus data</h2><p>Browse departments and study levels available in CampusFeed.</p><button type="button" (click)="open('home')">View directory →</button></section>
       @if (upcomingNotices().length) {
         <section class="context-card"><p class="eyebrow">Coming up</p><h2>Notice deadlines</h2>
@@ -140,7 +141,7 @@
       <section class="page-heading">
         <p class="kicker">College announcements · Student access</p>
         <h1>Campus information, sent to the right students.</h1>
-        <p class="intro">Staff publish college news and choose who it concerns. Your department, study level and residence help determine which restricted notices are eligible for your feed. College-wide notices remain available to everyone.</p>
+        <p class="intro">Staff publish college news and choose who it concerns. Your department, study level, residence and funding status help determine which restricted notices are eligible for your feed. College-wide notices remain available to everyone.</p>
       </section>
 
       <div class="home-layout">
@@ -176,7 +177,7 @@
           </article>
           <article class="notice-example all-students-example">
             <div class="example-caption"><p>Open to all students</p><small>No restrictions selected</small></div>
-            <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence and gender do not limit this notice.</p></div>
+            <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence, gender and funding status do not limit this notice.</p></div>
           </article>
           <p class="ai-note"><strong>AI support:</strong> The planned model will suggest audience fields from notice text. Staff review the suggestions; backend rules decide delivery.</p>
         </section>
@@ -196,8 +197,9 @@
             <label>Department<select name="profileDepartment" [(ngModel)]="profileModel.departmentId" required>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
             <label>Study level<select name="profileLevel" [(ngModel)]="profileModel.levelCode" required>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
             <label>Gender<select name="profileGender" [(ngModel)]="profileModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
+            <label>Funding status<select name="profileLoanStatus" [(ngModel)]="profileModel.loanStatus"><option value="UNDISCLOSED">Prefer not to say</option><option value="HESLB">HESLB loan</option><option value="NO_LOAN">No student loan</option><option value="OTHER_LOAN">Other loan</option></select></label>
             <label>Residence<select name="profileResidence" [(ngModel)]="profileModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
-            <p class="privacy-note">Residence is student-declared in this project version.</p>
+            <p class="privacy-note">Residence and funding status are self-declared. Funding status is optional.</p>
             <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save profile' }}</button>
           </form>
         }

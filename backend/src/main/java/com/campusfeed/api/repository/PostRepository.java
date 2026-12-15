@@ -50,6 +50,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
               and (p.targetCategory is null or p.targetCategory = :category)
               and (p.targetGender is null or p.targetGender = :gender)
               and (p.targetResidence is null or p.targetResidence = :residence)
+              and (p.targetLoanStatus is null or p.targetLoanStatus = :loanStatus)
             order by p.publishedAt desc
             """)
     Slice<Post> findEligibleForStudent(
@@ -59,6 +60,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             @Param("category") StudyCategory category,
             @Param("gender") Gender gender,
             @Param("residence") ResidenceStatus residence,
+            @Param("loanStatus") com.campusfeed.api.domain.LoanStatus loanStatus,
             @Param("now") LocalDateTime now,
             Pageable pageable);
 }

@@ -30,10 +30,11 @@
             <button class="secondary-button" type="button" [disabled]="suggesting() || !form.title.trim() || !form.body.trim()" (click)="requestSuggestions()">{{ suggesting() ? 'Analyzing…' : 'Suggest audience with AI' }}</button>
             <p class="hint">The model reads the title and content. Review its suggestions before applying them. Scores are not guarantees of accuracy.</p>
             @if (suggestions(); as suggestion) {
-              @if (suggestion.department || suggestion.studyTarget || suggestion.residence) {
+              @if (suggestion.department || suggestion.studyTarget || suggestion.residence || suggestion.loanStatus) {
                 <ul>
                   @if (suggestion.department) { <li>Department · {{ suggestion.department.code }} ({{ percent(suggestion.department.confidence) }})</li> }
                   @if (suggestion.studyTarget) { <li>Study group · {{ studySuggestionLabel(suggestion.studyTarget.value) }} ({{ percent(suggestion.studyTarget.confidence) }})</li> }
+                  @if (suggestion.loanStatus) { <li>Funding · {{ loanLabel(suggestion.loanStatus.value) }} ({{ percent(suggestion.loanStatus.confidence) }})</li> }
                   @if (suggestion.residence) { <li>Residence · {{ suggestion.residence.value === 'HOSTEL' ? 'College hostel' : 'Outside hostel' }} ({{ percent(suggestion.residence.confidence) }})</li> }
                 </ul>
                 <button class="secondary-button" type="button" (click)="applySuggestions()">Apply suggested fields</button>
@@ -53,6 +54,7 @@
             <optgroup label="Specific level">@for (level of levels(); track level.code) { <option [value]="'level:' + level.code">{{ level.displayName }}</option> }</optgroup>
           </select></label>
           <label>Residence<select name="residence" [(ngModel)]="form.residence"><option value="">Any residence</option><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside hostel</option></select></label>
+          <label>Funding status<select name="loanStatus" [(ngModel)]="form.loanStatus"><option value="">Any funding status</option><option value="HESLB">HESLB loan</option><option value="NO_LOAN">No student loan</option><option value="OTHER_LOAN">Other loan</option></select></label>
           <label>Gender<select name="gender" [(ngModel)]="form.gender"><option value="">Any gender</option><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other / prefer not to say</option></select></label>
           <label class="wide">Expiry <span class="hint">Optional, using local time</span><input type="datetime-local" name="expiresAt" [(ngModel)]="form.expiresAt"></label>
           <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid">{{ busy() ? 'Saving…' : 'Save draft' }}</button>

@@ -52,6 +52,10 @@ public class UserAccount {
     @Column(length = 20)
     private ResidenceStatus residence;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "loan_status", nullable = false, length = 16)
+    private LoanStatus loanStatus = LoanStatus.UNDISCLOSED;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -66,14 +70,14 @@ public class UserAccount {
             Department department,
             StudyLevel level,
             Gender gender,
-            ResidenceStatus residence) {
+            ResidenceStatus residence, LoanStatus loanStatus) {
         UserAccount account = new UserAccount();
         account.email = email;
         account.passwordHash = passwordHash;
         account.fullName = fullName;
         account.registrationNumber = registrationNumber;
         account.role = AccountRole.STUDENT;
-        account.updateStudentProfile(fullName, department, level, gender, residence);
+        account.updateStudentProfile(fullName, department, level, gender, residence, loanStatus);
         return account;
     }
 
@@ -82,7 +86,7 @@ public class UserAccount {
             Department department,
             StudyLevel level,
             Gender gender,
-            ResidenceStatus residence) {
+            ResidenceStatus residence, LoanStatus loanStatus) {
         if (role != AccountRole.STUDENT) {
             throw new IllegalStateException("Only student accounts have student profiles");
         }
@@ -91,6 +95,7 @@ public class UserAccount {
         this.level = level;
         this.gender = gender;
         this.residence = residence;
+        this.loanStatus = loanStatus == null ? LoanStatus.UNDISCLOSED : loanStatus;
     }
 
     public Long getId() { return id; }
@@ -102,6 +107,7 @@ public class UserAccount {
     public Department getDepartment() { return department; }
     public StudyLevel getLevel() { return level; }
     public Gender getGender() { return gender; }
+    public LoanStatus getLoanStatus() { return loanStatus; }
     public ResidenceStatus getResidence() { return residence; }
     public boolean isEnabled() { return enabled; }
 }

@@ -74,6 +74,9 @@ public class StaffNoticeService {
     }
 
     private void revise(Post post, UserAccount author, NoticeRequest request) {
+        if (request.loanStatus() == LoanStatus.UNDISCLOSED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a loan group or leave it unrestricted");
+        }
         Department department = request.departmentId() == null ? null : departments.findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown department"));
         checkScope(author, department);
@@ -84,7 +87,7 @@ public class StaffNoticeService {
         StudyLevel level = code.isEmpty() ? null : levels.findByCode(code)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown study level"));
         post.revise(request.title().trim(), request.body().trim(), request.type(), department, level,
-                request.category(), request.gender(), request.residence(), request.expiresAt());
+                request.category(), request.gender(), request.residence(), request.loanStatus(), request.expiresAt());
     }
 
     private UserAccount staff(Long accountId) {

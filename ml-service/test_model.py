@@ -31,6 +31,18 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result["studyTarget"]["value"], "level:L4")
         self.assertEqual(result["residence"]["value"], "HOSTEL")
 
+class LoanModelTests(unittest.TestCase):
+    def test_loan_audiences(self):
+        from model import predict_loan
+        model = json.loads(Path(__file__).with_name("loan-model.json").read_text())
+        for text, label in [
+            ("HESLB loan recipients attend the funding briefing", "HESLB"),
+            ("Students without any loan attend the fees meeting", "NO_LOAN"),
+            ("Students with other loans should check office hours", "OTHER_LOAN"),
+            ("All ICT students attend the lab briefing", None),
+        ]:
+            self.assertEqual(predict_loan(model, text)["value"], label)
+
 
 if __name__ == "__main__":
     unittest.main()

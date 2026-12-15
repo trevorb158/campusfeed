@@ -8,6 +8,13 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Funding audience and visible wording
+
+- Added optional self-declared funding status to registration and student profiles. Staff can target HESLB loan recipients, students with no student loan or students with another loan. Unrestricted notices remain available to all eligible students.
+- Added a separate 16-unit neural classifier trained on synthetic funding wording. Staff review suggestions before saving. The model never determines a student's funding status.
+- Flyway V4 added the fields, removed the old visible prefix from seeded notice titles and account names, and updated local seed email addresses. The previous email addresses remain usable as sign-in aliases.
+- Published four local funding notices. Live checks confirmed that HESLB, no-loan and other-loan accounts received their respective notices. Funding data remains self-declared and requires a privacy and verification review before any real deployment.
+
 ## 15 December · Notice photos and demo feed
 
 - Added JPEG/PNG upload for staff drafts, preview and removal. The API validates image format and size, re-encodes uploads as JPEG, and stores them in a separate MySQL table through Flyway V3.

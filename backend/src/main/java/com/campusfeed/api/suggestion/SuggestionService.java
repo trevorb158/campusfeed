@@ -18,9 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class SuggestionService {
     public record Prediction(String value, Double confidence) {}
-    public record Response(Prediction department, Prediction studyTarget, Prediction residence) {}
+    public record Response(Prediction department, Prediction studyTarget, Prediction residence, Prediction loanStatus) {}
     public record DepartmentSuggestion(Long id, String code, Double confidence) {}
-    public record Result(DepartmentSuggestion department, Prediction studyTarget, Prediction residence) {}
+    public record Result(DepartmentSuggestion department, Prediction studyTarget, Prediction residence, Prediction loanStatus) {}
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SuggestionService.class);
     private final UserAccountRepository users;
@@ -88,7 +88,10 @@ public class SuggestionService {
         } else study = null;
         Prediction residence = prediction.residence();
         if (!valid(residence) || !Set.of("HOSTEL", "NON_HOSTEL").contains(residence.value())) residence = null;
-        return new Result(department, study, residence);
+        Prediction loan = prediction.loanStatus();
+        if (!valid(loan) || !Set.of("HESLB", "NO_LOAN", "OTHER_LOAN").contains(loan.value())
+                || loan.confidence() < 0.8) loan = null;
+        return new Result(department, study, residence, loan);
     }
 
     private boolean valid(Prediction prediction) {

@@ -3,9 +3,10 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from model import predict
+from model import predict, predict_loan
 
 MODEL = json.loads(Path(__file__).with_name("model.json").read_text())
+LOAN_MODEL = json.loads(Path(__file__).with_name("loan-model.json").read_text())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -34,7 +35,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": "Title and body are required"})
             if len(title) > 180 or len(body) > 10000:
                 return self.reply(400, {"error": "Notice exceeds length limit"})
-            self.reply(200, predict(MODEL, title + ". " + body))
+            text = title + ". " + body
+            result = predict(MODEL, text)
+            result["loanStatus"] = predict_loan(LOAN_MODEL, text)
+            self.reply(200, result)
         except (ValueError, AttributeError, UnicodeError):
             self.reply(400, {"error": "Invalid JSON"})
 
