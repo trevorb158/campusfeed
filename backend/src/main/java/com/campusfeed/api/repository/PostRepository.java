@@ -39,7 +39,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             join fetch p.author author
             left join fetch p.targetDepartment
             left join fetch p.targetLevel
-            where p.status = com.campusfeed.api.domain.PostStatus.PUBLISHED
+            where (:postId is null or p.id = :postId)
+              and p.status = com.campusfeed.api.domain.PostStatus.PUBLISHED
               and author.enabled = true
               and p.publishedAt is not null
               and (p.expiresAt is null or p.expiresAt > :now)
@@ -52,6 +53,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             order by p.publishedAt desc
             """)
     Slice<Post> findEligibleForStudent(
+            @Param("postId") Long postId,
             @Param("departmentId") Long departmentId,
             @Param("levelCode") String levelCode,
             @Param("category") StudyCategory category,

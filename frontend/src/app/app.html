@@ -103,6 +103,7 @@
           <header class="feed-card-header"><span class="avatar">{{ initials(item.publisher) }}</span><div><strong>{{ item.publisher }}</strong><small>{{ formatDate(item.publishedAt) }}</small></div><span class="audience-pill">{{ item.audience }}</span></header>
           <p class="eyebrow">{{ item.type === 'NEWS' ? 'News' : 'Advert' }}</p>
           <h2>{{ item.title }}</h2><p class="feed-body">{{ item.body }}</p>
+          @if (item.photoPresent) { <app-notice-photo [postId]="item.id" [alt]="'Illustration for ' + item.title" /> }
           @if (item.expiresAt) { <p class="expiry">Available until {{ formatDate(item.expiresAt) }}</p> }
           <footer class="card-actions"><button type="button" [attr.aria-pressed]="savedIds().includes(item.id)" (click)="toggleSaved(item.id)"><svg class="icon"><use href="#i-book"/></svg>{{ savedIds().includes(item.id) ? 'Saved' : 'Save' }}</button><button type="button" (click)="shareNotice(item)"><svg class="icon"><use href="#i-share"/></svg>Copy notice</button></footer>
         </article>

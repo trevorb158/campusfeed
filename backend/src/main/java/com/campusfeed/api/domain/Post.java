@@ -59,6 +59,9 @@ public class Post {
     @Column(name = "target_residence", length = 20)
     private ResidenceStatus targetResidence;
 
+    @Column(name = "photo_present", nullable = false)
+    private boolean photoPresent;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -107,6 +110,9 @@ public class Post {
         status = PostStatus.ARCHIVED;
         archivedAt = now;
     }
+
+    public void setPhotoPresent(boolean present) { this.photoPresent = present; }
+    public boolean isPhotoPresent() { return photoPresent; }
 
     public Long getId() { return id; }
     public UserAccount getAuthor() { return author; }

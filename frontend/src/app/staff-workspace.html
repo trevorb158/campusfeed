@@ -15,6 +15,16 @@
           <label>Title<input name="title" [(ngModel)]="form.title" (ngModelChange)="clearSuggestions()" maxlength="180" required placeholder="Notice title"></label>
           <label>Notice type<select name="type" [(ngModel)]="form.type"><option value="NEWS">News</option><option value="ADVERT">Advert</option></select></label>
           <label class="wide">Content<textarea name="body" [(ngModel)]="form.body" (ngModelChange)="clearSuggestions()" maxlength="10000" rows="5" required placeholder="Write the announcement"></textarea></label>
+          <div class="photo-field wide">
+            <label>Notice photo <span class="hint">Optional JPEG or PNG, up to 5 MB</span>
+              <input #photoInput type="file" accept="image/jpeg,image/png" (change)="selectPhoto($event)">
+            </label>
+            @if (photoPreview()) { <img class="photo-preview" [src]="photoPreview()" alt="Selected photo preview"> }
+            @else if (existingPhoto() && editingId() !== null) {
+              <app-notice-photo [postId]="editingId()!" [staff]="true" alt="Current draft photo" />
+              <button class="secondary-button" type="button" [disabled]="busy()" (click)="removePhoto()">Remove photo</button>
+            }
+          </div>
           <div class="audience-heading wide"><h3>Audience</h3><p>Students must match every selected restriction. Leave fields open for all students.</p></div>
           <div class="suggestion-panel wide">
             <button class="secondary-button" type="button" [disabled]="suggesting() || !form.title.trim() || !form.body.trim()" (click)="requestSuggestions()">{{ suggesting() ? 'Analyzing…' : 'Suggest audience with AI' }}</button>
@@ -57,6 +67,7 @@
           <article class="notice-item">
             <div class="notice-meta"><span class="status">{{ notice.status }}</span><span>{{ notice.type }}</span></div>
             <h3>{{ notice.title }}</h3><p class="notice-body">{{ notice.body }}</p>
+            @if (notice.photoPresent) { <app-notice-photo [postId]="notice.id" [staff]="true" [alt]="'Illustration for ' + notice.title" /> }
             <p class="audience-label"><strong>Audience</strong> {{ audienceText(notice) }}</p>
             @if (notice.expiresAt) { <p class="hint">Expires {{ notice.expiresAt.replace('T', ' ') }}</p> }
             <div class="form-actions">

@@ -22,6 +22,18 @@ public class FeedService {
         this.postRepository = postRepository;
     }
 
+    @Transactional(readOnly = true)
+    public boolean canReadPhoto(Long studentId, Long postId) {
+        UserAccount student = userAccountRepository.findByIdAndEnabledTrue(studentId)
+                .filter(account -> account.getRole() == AccountRole.STUDENT).orElse(null);
+        if (student == null || student.getDepartment() == null || student.getLevel() == null
+                || student.getGender() == null || student.getResidence() == null) return false;
+        return postRepository.findEligibleForStudent(postId, student.getDepartment().getId(),
+                student.getLevel().getCode(), student.getLevel().getCategory(), student.getGender(),
+                student.getResidence(), LocalDateTime.now(), org.springframework.data.domain.PageRequest.of(0, 1))
+                .hasContent();
+    }
+
     /**
      * Builds a feed only from a stored student profile. The caller must supply
      * the authenticated account ID when the authentication phase is added.
@@ -38,7 +50,7 @@ public class FeedService {
         }
 
         return postRepository.findEligibleForStudent(
-                student.getDepartment().getId(),
+                null, student.getDepartment().getId(),
                 student.getLevel().getCode(),
                 student.getLevel().getCategory(),
                 student.getGender(),

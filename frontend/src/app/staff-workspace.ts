@@ -1,12 +1,13 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, input, output, signal } from '@angular/core';
+import { NoticePhoto } from './notice-photo';
 import { FormsModule } from '@angular/forms';
 
 interface StaffAccount { fullName: string; role: string; departmentId: number | null; departmentName: string | null; }
 interface Department { id: number; code: string; name: string; }
 interface Level { code: string; displayName: string; category: string; }
 interface Notice {
-  id: number; title: string; body: string; type: string; status: string;
+  id: number; title: string; body: string; type: string; status: string; photoPresent: boolean;
   departmentId: number | null; levelCode: string | null; category: string | null;
   gender: string | null; residence: string | null; expiresAt: string | null; publishedAt: string | null;
 }
@@ -23,11 +24,11 @@ interface NoticeForm {
 
 @Component({
   selector: 'app-staff-workspace',
-  imports: [FormsModule],
+  imports: [FormsModule, NoticePhoto],
   templateUrl: './staff-workspace.html',
   styleUrl: './staff-workspace.css',
 })
-export class StaffWorkspace implements OnInit {
+export class StaffWorkspace implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly api = 'http://localhost:8080/api/staff/notices';
   readonly account = input.required<StaffAccount>();
@@ -35,9 +36,13 @@ export class StaffWorkspace implements OnInit {
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
 
+  protected readonly photoFile = signal<File | null>(null);
+  protected readonly photoPreview = signal('');
+  protected readonly existingPhoto = signal(false);
   protected readonly suggestions = signal<Suggestions | null>(null);
   protected readonly suggesting = signal(false);
   protected readonly suggestionMessage = signal('');
+  @ViewChild("photoInput") private photoInput?: ElementRef<HTMLInputElement>;
   private suggestionVersion = 0;
   protected readonly notices = signal<Notice[]>([]);
   protected readonly busy = signal(false);
@@ -58,6 +63,39 @@ export class StaffWorkspace implements OnInit {
       error: (error: HttpErrorResponse) => { this.loading.set(false); this.error.set(this.describe(error)); },
     });
   }
+
+  protected selectPhoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.clearPhotoSelection();
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      input.value = '';
+      this.error.set('Choose a JPEG or PNG up to 5 MB.');
+      return;
+    }
+    this.error.set('');
+    this.photoFile.set(file);
+    this.photoPreview.set(URL.createObjectURL(file));
+  }
+
+  private clearPhotoSelection(): void {
+    if (this.photoPreview()) URL.revokeObjectURL(this.photoPreview());
+    this.photoPreview.set('');
+    this.photoFile.set(null);
+  }
+
+  protected removePhoto(): void {
+    const id = this.editingId();
+    if (id === null || this.busy()) return;
+    this.busy.set(true);
+    this.http.delete(`${this.api}/${id}/photo`).subscribe({
+      next: () => { this.busy.set(false); this.existingPhoto.set(false); this.clearPhotoSelection(); this.message.set('Photo removed from draft.'); this.reload(); },
+      error: (error: HttpErrorResponse) => { this.busy.set(false); this.error.set(this.describe(error)); },
+    });
+  }
+
+  ngOnDestroy(): void { this.clearPhotoSelection(); }
 
   protected clearSuggestions(): void {
     this.suggestionVersion++;
@@ -109,7 +147,10 @@ export class StaffWorkspace implements OnInit {
   protected percent(confidence: number): string { return Math.round(confidence * 100) + '%'; }
 
   protected reset(): void {
+    if (this.photoInput) this.photoInput.nativeElement.value = '';
     this.clearSuggestions();
+    this.clearPhotoSelection();
+    this.existingPhoto.set(false);
     this.editingId.set(null);
     this.form = this.emptyForm();
     if (this.account().role === 'DEPT_ADMIN') this.form.departmentId = this.account().departmentId;
@@ -117,7 +158,10 @@ export class StaffWorkspace implements OnInit {
   }
 
   protected edit(notice: Notice): void {
+    if (this.photoInput) this.photoInput.nativeElement.value = '';
     this.clearSuggestions();
+    this.clearPhotoSelection();
+    this.existingPhoto.set(notice.photoPresent);
     this.editingId.set(notice.id);
     this.form = {
       title: notice.title, body: notice.body, type: notice.type, departmentId: notice.departmentId,
@@ -145,8 +189,37 @@ export class StaffWorkspace implements OnInit {
     const id = this.editingId();
     const request = id === null ? this.http.post<Notice>(this.api, payload) : this.http.put<Notice>(`${this.api}/${id}`, payload);
     request.subscribe({
-      next: () => { this.busy.set(false); this.reset(); this.message.set('Draft saved. Review it below before publishing.'); this.reload(); },
+      next: saved => {
+        const file = this.photoFile();
+        if (!file) { this.finishSave(); return; }
+        const data = new FormData();
+        data.append('file', file);
+        this.editingId.set(saved.id);
+        this.http.put(`${this.api}/${saved.id}/photo`, data).subscribe({
+          next: () => this.finishSave(),
+          error: (error: HttpErrorResponse) => {
+            this.busy.set(false);
+            this.error.set('Draft saved, but photo upload failed. ' + this.describe(error));
+            this.reloadNoticesAfterPhotoError();
+          },
+        });
+      },
       error: (error: HttpErrorResponse) => { this.busy.set(false); this.error.set(this.describe(error)); },
+    });
+  }
+
+  private finishSave(): void {
+    this.busy.set(false);
+    this.reset();
+    this.message.set('Draft saved. Review it below before publishing.');
+    this.reload();
+  }
+
+  private reloadNoticesAfterPhotoError(): void {
+    // Keep the upload selection and error visible while refreshing the saved draft list.
+    this.http.get<Notice[]>(this.api).subscribe({
+      next: notices => this.notices.set(notices),
+      error: () => {},
     });
   }
 

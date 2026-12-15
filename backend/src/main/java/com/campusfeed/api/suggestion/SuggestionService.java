@@ -22,16 +22,19 @@ public class SuggestionService {
     public record DepartmentSuggestion(Long id, String code, Double confidence) {}
     public record Result(DepartmentSuggestion department, Prediction studyTarget, Prediction residence) {}
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(SuggestionService.class);
     private final UserAccountRepository users;
     private final DepartmentRepository departments;
     private final StudyLevelRepository levels;
     private final RestClient client;
+    private final tools.jackson.databind.ObjectMapper mapper;
 
     public SuggestionService(UserAccountRepository users, DepartmentRepository departments,
-                             StudyLevelRepository levels, @Value("${campusfeed.ml.url}") String url) {
+                             StudyLevelRepository levels, tools.jackson.databind.ObjectMapper mapper, @Value("${campusfeed.ml.url}") String url) {
         this.users = users;
         this.departments = departments;
         this.levels = levels;
+        this.mapper = mapper;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(5000);
@@ -53,8 +56,11 @@ public class SuggestionService {
         }
         Response prediction;
         try {
-            prediction = client.post().uri("/predict").body(request).retrieve().body(Response.class);
+            byte[] json = mapper.writeValueAsBytes(request);
+            prediction = client.post().uri("/predict").contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                    .contentLength(json.length).body(json).retrieve().body(Response.class);
         } catch (RestClientException ex) {
+            log.warn("Neural service request failed: {}", ex.getClass().getSimpleName());
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The suggestion service is unavailable. You can still select the audience manually.");
         }

@@ -8,6 +8,14 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Notice photos and demo feed
+
+- Added JPEG/PNG upload for staff drafts, preview and removal. The API validates image format and size, re-encodes uploads as JPEG, and stores them in a separate MySQL table through Flyway V3.
+- Student photo requests use the same eligibility rules as the feed. Staff can read photos on their own notices. Photos are served through authenticated endpoints with no-store caching.
+- Published 24 clearly labelled local demo notices and adverts using the supplied illustrative photos. Twelve are news and twelve are adverts. The seed script requests AI suggestions and uses matching suggestions after comparison with the reviewed demo targets. Existing published titles are skipped on repeat runs.
+- Verified with local demo accounts that the ICT Level 4 hostel student can read the targeted notice photo and the outside-hostel student receives 404.
+- Fixed the Spring-to-Python request length so the neural service accepts requests. The supplied photos remain local; confirm rights and replace illustrative images with approved campus assets before public deployment.
+
 ## 15 December · Neural audience suggestions
 
 - Added a local Python feed-forward neural classifier with a 24-unit hidden layer and separate outputs for department, study group and residence. Training uses synthetic notice examples and a fixed seed. The trained weights are included in `ml-service/model.json`.

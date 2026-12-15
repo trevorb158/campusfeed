@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { StaffWorkspace } from './staff-workspace';
+import { NoticePhoto } from './notice-photo';
 
 interface Department {
   id: number;
@@ -25,6 +26,7 @@ interface FeedItem {
   publishedAt: string;
   expiresAt: string | null;
   audience: string;
+  photoPresent: boolean;
 }
 
 interface FeedPage { items: FeedItem[]; hasNext: boolean; }
@@ -72,7 +74,7 @@ const TOKEN_KEY = 'campusfeed.access-token';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, StaffWorkspace],
+  imports: [FormsModule, StaffWorkspace, NoticePhoto],
   templateUrl: './app.html',
 })
 export class App implements OnInit {

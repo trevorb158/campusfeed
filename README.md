@@ -89,6 +89,18 @@ python3 ml-service/server.py
 
 Enter a notice title and content, then select **Suggest audience with AI**. Review and apply the suggested fields before saving. If the service is unavailable, staff can still select the audience manually. See [the model guide](ml-service/README.md) for training, limitations and tests.
 
+### Notice photos and a larger demo feed
+
+Staff can attach one JPEG or PNG (up to 5 MB) to a draft, preview it, replace it or remove it before publishing. Photo access follows the notice's audience rules. The local database migration runs at backend startup.
+
+The local database has 24 labelled demo notices and adverts. To repeat the setup on a fresh local database, start MySQL, the backend, the neural service and seed the demo accounts first. Place the supplied illustrative images under `frontend/public` using the filenames listed in `scripts/seed-rich-demo-notices.py`, then run
+
+```bash
+python3 scripts/seed-rich-demo-notices.py
+```
+
+The script skips existing published titles. It requests AI suggestions and uses only suggestions that match the reviewed demo targets. The photos are local illustrations; verify image permissions before public use.
+
 ### Demonstrate audience filtering
 
 With the backend running, optionally publish two labelled demo notices through the local API.
