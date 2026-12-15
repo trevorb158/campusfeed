@@ -17,28 +17,22 @@
         <span>CampusFeed<small>Student Announcements</small></span>
       </a>
       <div class="context-controls">
-        <label>Campus <select aria-label="Campus"><option>Main Campus</option></select></label>
+        <span class="campus-name">Arusha Technical College</span>
         <label>Portal <select aria-label="Portal" [ngModel]="portal()" (ngModelChange)="selectPortal($event)"><option>Student</option><option>Staff</option></select></label>
       </div>
     </header>
     <main id="auth" class="auth-layout">
       <section class="auth-story">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Stay in the loop</p>
-        <h1>Your campus, all in <em>one feed.</em></h1>
+        <h1>Campus announcements</h1>
         <p class="story-intro">Sign in to see announcements, deadlines and events relevant to your department and study level.</p>
         <article class="preview-card">
           <img src="campus-preview.jpeg" alt="Arusha Technical College campus buildings">
-          <div class="preview-content">
-            <p class="preview-meta"><span>Sample notice</span> · Registrar</p>
-            <h2>Midterm Schedule Update</h2>
-            <p>See the updated examination timetable and check your programme’s session times.</p>
-          </div>
+          <div class="preview-content">Arusha Technical College</div>
         </article>
-        <div class="story-links"><button type="button" (click)="open('home')">Campus data →</button></div>
+        <div class="story-links"><button type="button" (click)="open('home')">Campus directory →</button></div>
       </section>
       <section class="auth-card">
-        <p class="eyebrow">{{ portal() }} Portal</p>
-        <h2>{{ view() === 'login' ? 'Sign in to CampusFeed' : 'Create your student account' }}</h2>
+        <h2>{{ view() === 'login' ? 'Sign in' : 'Create an account' }}</h2>
         <p class="card-subtitle">{{ portal() === 'Staff' ? 'Sign in with your assigned staff account.' : 'Access announcements matched to your study profile.' }}</p>
         <div class="auth-tabs" aria-label="Account access">
           <button type="button" [class.active]="view() === 'login'" (click)="open('login')">Sign In</button>
@@ -51,7 +45,7 @@
             <label>Password <span class="input-wrap"><svg class="icon"><use href="#i-lock"/></svg><input [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button></span></label>
             <button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign In' }}</button>
           </form>
-          @if (portal() === 'Student') { <p class="auth-footnote">New student? <button type="button" (click)="open('register')">Create an account</button></p> }
+
         } @else {
           <form class="account-form" (ngSubmit)="register()">
             <label>Full name<input type="text" name="fullName" [(ngModel)]="registrationModel.fullName" autocomplete="name" maxlength="120" required></label>
@@ -86,7 +80,7 @@
       </div>
     </aside>
     <main class="feed-column" id="feed">
-      <div class="feed-heading"><p class="eyebrow">Student noticeboard</p><h1>{{ filter() === 'SAVED' ? 'Saved notices' : 'Home Feed' }}</h1><p>Announcements available to your study profile.</p></div>
+      <div class="feed-heading"><h1>{{ filter() === 'SAVED' ? 'Saved notices' : 'Home feed' }}</h1><p>Announcements for your study profile.</p></div>
       <div class="feed-tools">
         <label class="input-wrap search-wrap"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search loaded notices" aria-label="Search loaded notices" [ngModel]="search()" (ngModelChange)="search.set($event)"></label>
         <div class="filter-row" aria-label="Filter notices">
@@ -101,7 +95,7 @@
       @for (item of filteredItems(); track item.id) {
         <article class="feed-card">
           <header class="feed-card-header"><span class="avatar">{{ initials(item.publisher) }}</span><div><strong>{{ item.publisher }}</strong><small>{{ formatDate(item.publishedAt) }}</small></div><span class="audience-pill">{{ item.audience }}</span></header>
-          <p class="eyebrow">{{ item.type === 'NEWS' ? 'News' : 'Advert' }}</p>
+          <p class="notice-type">{{ item.type === 'NEWS' ? 'News' : 'Advert' }}</p>
           <h2>{{ item.title }}</h2><p class="feed-body">{{ item.body }}</p>
           @if (item.expiresAt) { <p class="expiry">Available until {{ formatDate(item.expiresAt) }}</p> }
           <footer class="card-actions"><button type="button" [attr.aria-pressed]="savedIds().includes(item.id)" (click)="toggleSaved(item.id)"><svg class="icon"><use href="#i-book"/></svg>{{ savedIds().includes(item.id) ? 'Saved' : 'Save' }}</button><button type="button" (click)="shareNotice(item)"><svg class="icon"><use href="#i-share"/></svg>Copy notice</button></footer>
@@ -113,10 +107,10 @@
       <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button>
     </main>
     <aside class="context-panel">
-      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> }</section>
-      <section class="context-card"><p class="eyebrow">Directory</p><h2>Campus data</h2><p>Browse departments and study levels available in CampusFeed.</p><button type="button" (click)="open('home')">View directory →</button></section>
+      <section class="context-card"><h2>Your profile</h2>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> }</section>
+      <section class="context-card"><h2>Campus directory</h2><p>Departments and study levels.</p><button type="button" (click)="open('home')">View directory →</button></section>
       @if (upcomingNotices().length) {
-        <section class="context-card"><p class="eyebrow">Coming up</p><h2>Notice deadlines</h2>
+        <section class="context-card"><h2>Notice deadlines</h2>
           @for (item of upcomingNotices(); track item.id) { <div class="context-detail"><strong>{{ item.title }}</strong><span>{{ formatDate(item.expiresAt!) }}</span></div> }
         </section>
       }
@@ -124,6 +118,7 @@
     <nav class="mobile-nav" aria-label="Mobile navigation">
       <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg>Feed</button>
       <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg>Saved</button>
+      <button type="button" (click)="open('home')"><svg class="icon"><use href="#i-grid"/></svg>Directory</button>
       <button type="button" (click)="editProfile()"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
     </nav>
   </div>
@@ -137,14 +132,13 @@
     <main id="top">
       @if (view() === 'home') {
       <section class="page-heading">
-        <p class="kicker">College announcements · Student access</p>
-        <h1>Campus information, sent to the right students.</h1>
-        <p class="intro">Staff publish college news and choose who it concerns. Your department, study level and residence help determine which restricted notices are eligible for your feed. College-wide notices remain available to everyone.</p>
+        <h1>Campus directory</h1>
+        <p class="intro">Browse departments and study levels, and see how notice audiences are matched.</p>
       </section>
 
       <div class="home-layout">
         <section class="catalog-section" id="catalog">
-          <div class="section-heading"><div><p class="kicker">Academic directory</p><h2>Departments &amp; study levels</h2><p class="section-description">Campus options loaded from the backend.</p></div><button class="secondary-button" type="button" (click)="loadCatalog()" [disabled]="loadingCatalog()">Refresh</button></div>
+          <div class="section-heading"><div><h2>Departments &amp; study levels</h2></div><button class="secondary-button" type="button" (click)="loadCatalog()" [disabled]="loadingCatalog()">Refresh</button></div>
           @if (loadingCatalog()) { <div class="notice" role="status">Loading campus data…</div> }
           @else if (catalogError()) { <div class="notice error" role="alert"><span>{{ catalogError() }}</span><button class="secondary-button" type="button" (click)="loadCatalog()">Try again</button></div> }
           @else {
@@ -163,8 +157,7 @@
         </section>
 
         <section class="notice-examples" id="audiences" aria-labelledby="audience-heading">
-          <p class="kicker">How a notice is matched</p>
-          <h2 id="audience-heading">One clear audience rule per notice</h2>
+          <h2 id="audience-heading">How audiences are matched</h2>
           <p class="audience-intro">Every restriction selected by staff must match the student's profile. No restrictions means all students.</p>
           <article class="notice-example targeted-example">
             <div class="example-caption"><p>Restricted audience</p><small>All listed conditions apply</small></div>
@@ -183,7 +176,7 @@
     }
     @if (view() === 'profile') {
       <section class="account-section">
-        <p class="kicker">Student profile</p><h1>Your audience details</h1>
+        <h1>Your profile</h1>
         <p class="intro">These details are used by the backend to match notices to the right students.</p>
         @if (formError()) { <div class="form-alert error" role="alert">{{ formError() }}</div> }
         @if (formMessage()) { <div class="form-alert success" role="status">{{ formMessage() }}</div> }
@@ -196,7 +189,7 @@
             <label>Study level<select name="profileLevel" [(ngModel)]="profileModel.levelCode" required>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
             <label>Gender<select name="profileGender" [(ngModel)]="profileModel.gender" required><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Prefer not to say / Other</option></select></label>
             <label>Residence<select name="profileResidence" [(ngModel)]="profileModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
-            <p class="privacy-note">Residence is student-declared in this project version.</p>
+            <p class="privacy-note">You can update your residence here.</p>
             <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save profile' }}</button>
           </form>
         }

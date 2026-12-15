@@ -66,7 +66,8 @@ export class StaffWorkspace implements OnInit {
     this.error.set('');
     this.message.set('Editing draft. Save your changes before publishing.');
     this.pending.set(null);
-    document.getElementById('notice-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('notice-editor')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
   }
 
   protected save(): void {

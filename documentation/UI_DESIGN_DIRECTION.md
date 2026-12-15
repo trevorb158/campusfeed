@@ -5,15 +5,15 @@
 **Status:** Working visual direction for mentor review  
 **Scope:** Design inspiration only. No third-party template code, assets, logos, data, or component libraries have been copied or installed.
 
-## Dark interface implementation · 15 December
+## Interface polish · 15 December
 
-The latest design uses deep green `#0F3D3A`, a lighter central glow, cream `#F5DABF`, bordo `#6C151E`, and terracotta actions. Translucent surfaces, inset highlights, and soft shadows give the screens depth. Georgia headings and local sans-serif fonts keep the interface available offline.
+The current interface uses solid forest green `#0F3D3A`, cream `#F5DABF`, and bordo `#6C151E` for primary actions. Local sans-serif typography, clear heading sizes, modest corner radii and a small number of surfaces keep the screens readable. Borders separate related content where useful. Decorative gradients, glows, glass effects, uppercase eyebrows, repeated pills and fictional preview notices have been removed.
 
-The sign-in page uses a split layout on desktop and stacks on phones. It uses the supplied campus photograph and the Arusha Technical College logo, traced from the supplied JPEG into an SVG. After sign-in, the feed requests eligible notices from the authenticated backend endpoint. Search and filters operate on loaded notices. Saved notice IDs stay in the current browser for each account.
+The sign-in page retains the supplied campus photograph and ATC logo. The student feed uses a desktop navigation column and context panel, with bottom navigation on phones. The directory, profile and staff workspace share the same controls and type hierarchy. Search and filters apply to loaded notices. Saved notice IDs remain in the current browser per account.
 
-The dashboard has a sticky navigation column, a central feed, and a context panel on desktop. On phones it uses a single column and bottom navigation. The current data model supports news and adverts. Comments, followed clubs, server-side bookmarks, priority and media publishing remain future work. The public sample feed option was removed on 15 December.
+Controls use short colour and border transitions. Notices and feedback appear with a brief fade and small movement. Reduced-motion preferences disable these effects and smooth editor scrolling. The UI avoids pointer-following effects, bouncing controls and decorative scroll animations.
 
-The earlier light design notes below record the previous direction. The dark interface rules above now govern the current screens.
+The current data model supports news and adverts. Comments, followed clubs, server-side bookmarks, priority and media publishing remain future work. Neural audience suggestions are planned and have yet to be implemented.
 
 ## Purpose
 
