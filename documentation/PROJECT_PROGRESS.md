@@ -10,10 +10,10 @@
 
 ## 15 December · Dark interface and student feed
 
-- Rebuilt the sign-in screen with a responsive split layout, a generated campus preview image, account tabs, and a password visibility control.
+- Rebuilt the sign-in screen with a responsive split layout, account tabs, and a password visibility control. The screen now uses the supplied campus photograph and the college logo in SVG format.
 - Added a three-column desktop dashboard and bottom navigation on phones. The feed supports search, news and advert filters, copying notices, and bookmarks stored in the browser per account.
-- Added `GET /api/students/me/feed` with pagination. It uses the signed-in student's ID and the existing eligibility rules. The sample feed is explicitly labelled and can be opened from the sign-in page without an account.
-- The current backend does not support comments, club following, published media or priority fields. The sample preview shows the intended media and urgent badge. Staff publishing and neural suggestions remain to be implemented.
+- Added `GET /api/students/me/feed` with pagination. It uses the signed-in student's ID and the existing eligibility rules. The public sample feed option has been removed.
+- The current backend does not support comments, club following, published media or priority fields. Staff publishing and neural suggestions remain to be implemented.
 - The Angular production build and Java compilation passed. The sign-in screen and sample feed rendered in the browser. Live database delivery and account interaction checks remain outstanding for this update.
 
 ## 1. What CampusFeed is

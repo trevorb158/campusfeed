@@ -1,5 +1,4 @@
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="i-mark" viewBox="0 0 32 32"><path d="M3 12 16 4l13 8M6 13h20M8 14v12m5-12v12m6-12v12m5-12v12M4 27h24M2 30h28"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 4h8v7H3zm10 0h8v7h-8zM3 13h8v7H3zm10 0h8v7h-8z"/></symbol>
@@ -14,7 +13,7 @@
   <div class="auth-page">
     <header class="auth-header">
       <a class="brand" href="#auth" (click)="open('login')">
-        <span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span>
+        <span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span>
         <span>CampusFeed<small>Student Announcements</small></span>
       </a>
       <div class="context-controls">
@@ -28,14 +27,14 @@
         <h1>Your campus, all in <em>one feed.</em></h1>
         <p class="story-intro">Sign in to see announcements, deadlines and events relevant to your department and study level.</p>
         <article class="preview-card">
-          <img src="campus-preview.png" alt="Generated campus scene at sunset">
+          <img src="campus-preview.jpeg" alt="Arusha Technical College campus buildings">
           <div class="preview-content">
             <p class="preview-meta"><span>Sample notice</span> · Registrar</p>
             <h2>Midterm Schedule Update</h2>
             <p>See the updated examination timetable and check your programme’s session times.</p>
           </div>
         </article>
-        <div class="story-links"><span class="slide-indicator" aria-hidden="true"></span><button type="button" (click)="openSampleFeed()">See sample feed →</button><button type="button" (click)="open('home')">Campus data</button></div>
+        <div class="story-links"><button type="button" (click)="open('home')">Campus data →</button></div>
       </section>
       <section class="auth-card">
         <p class="eyebrow">Student Portal</p>
@@ -73,7 +72,7 @@
 } @else if (view() === 'feed') {
   <div class="dashboard">
     <aside class="side-nav">
-      <a class="brand" href="#feed" (click)="openFeed()"><span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span><span>CampusFeed<small>Student Announcements</small></span></a>
+      <a class="brand" href="#feed" (click)="openFeed()"><span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span><span>CampusFeed<small>Student Announcements</small></span></a>
       <nav class="side-links" aria-label="Student navigation">
         <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg> Home Feed</button>
         <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg> Saved</button>
@@ -83,13 +82,11 @@
       <div class="side-account">
         <span class="avatar">{{ initials(profile()?.fullName ?? 'Student') }}</span>
         <span><strong>{{ profile()?.fullName }}</strong><small>{{ profile()?.levelDisplayName }}</small></span>
-        @if (demoMode()) { <button type="button" (click)="exitSampleFeed()">Sign in</button> }
-        @else { <button type="button" (click)="signOut()">Sign out</button> }
+        <button type="button" (click)="signOut()">Sign out</button>
       </div>
     </aside>
     <main class="feed-column" id="feed">
       <div class="feed-heading"><p class="eyebrow">Student noticeboard</p><h1>{{ filter() === 'SAVED' ? 'Saved notices' : 'Home Feed' }}</h1><p>Announcements available to your study profile.</p></div>
-      @if (demoMode()) { <div class="sample-banner" role="status">Sample feed · These notices are examples. <button type="button" (click)="exitSampleFeed()">Sign in</button></div> }
       <div class="feed-tools">
         <label class="input-wrap search-wrap"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search loaded notices" aria-label="Search loaded notices" [ngModel]="search()" (ngModelChange)="search.set($event)"></label>
         <div class="filter-row" aria-label="Filter notices">
@@ -104,10 +101,8 @@
       @for (item of filteredItems(); track item.id) {
         <article class="feed-card">
           <header class="feed-card-header"><span class="avatar">{{ initials(item.publisher) }}</span><div><strong>{{ item.publisher }}</strong><small>{{ formatDate(item.publishedAt) }}</small></div><span class="audience-pill">{{ item.audience }}</span></header>
-          @if (item.priority === 'URGENT') { <span class="priority-badge">Urgent</span> }
           <p class="eyebrow">{{ item.type === 'NEWS' ? 'News' : 'Advert' }}</p>
           <h2>{{ item.title }}</h2><p class="feed-body">{{ item.body }}</p>
-          @if (item.image) { <img class="feed-media" [src]="item.image" alt="Generated campus scene"> }
           @if (item.expiresAt) { <p class="expiry">Available until {{ formatDate(item.expiresAt) }}</p> }
           <footer class="card-actions"><button type="button" [attr.aria-pressed]="savedIds().includes(item.id)" (click)="toggleSaved(item.id)"><svg class="icon"><use href="#i-book"/></svg>{{ savedIds().includes(item.id) ? 'Saved' : 'Save' }}</button><button type="button" (click)="shareNotice(item)"><svg class="icon"><use href="#i-share"/></svg>Copy notice</button></footer>
         </article>
@@ -115,10 +110,10 @@
         @if (!feedLoading() && !feedError()) { <div class="feed-empty"><svg class="icon"><use href="#i-news"/></svg><h2>No notices to show</h2><p>{{ filter() === 'SAVED' ? 'Save a notice from your feed to find it here.' : 'There are no matching notices in the loaded feed yet.' }}</p></div> }
       }
       @if (feedHasNext()) { <button class="load-more" type="button" [disabled]="feedLoading()" (click)="loadFeed(true)">{{ feedLoading() ? 'Loading…' : 'Load more notices' }}</button> }
-      @if (!demoMode()) { <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button> }
+      <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button>
     </main>
     <aside class="context-panel">
-      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> } @else { <button type="button" (click)="exitSampleFeed()">Sign in to view your profile →</button> }</section>
+      <section class="context-card"><p class="eyebrow">Your campus</p><h2>Campus Pulse</h2><p>Notices are filtered using the student's saved profile.</p>@if (profile(); as student) { <div class="context-detail"><strong>{{ student.departmentName }}</strong><span>{{ student.levelDisplayName }}</span><span>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</span></div><button type="button" (click)="editProfile()">Review profile →</button> }</section>
       <section class="context-card"><p class="eyebrow">Directory</p><h2>Campus data</h2><p>Browse departments and study levels available in CampusFeed.</p><button type="button" (click)="open('home')">View directory →</button></section>
       @if (upcomingNotices().length) {
         <section class="context-card"><p class="eyebrow">Coming up</p><h2>Notice deadlines</h2>
@@ -134,7 +129,7 @@
   </div>
 } @else {
   <div class="secondary-page">
-    <header class="secondary-header"><a class="brand" href="#top" (click)="account() ? openFeed() : open('login')"><span class="brand-mark"><svg class="icon"><use href="#i-mark"/></svg></span><span>CampusFeed<small>Student Announcements</small></span></a><button class="text-button" type="button" (click)="account() ? openFeed() : open('login')">← Back to {{ account() ? 'feed' : 'sign in' }}</button></header>
+    <header class="secondary-header"><a class="brand" href="#top" (click)="account() ? openFeed() : open('login')"><span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span><span>CampusFeed<small>Student Announcements</small></span></a><button class="text-button" type="button" (click)="account() ? openFeed() : open('login')">← Back to {{ account() ? 'feed' : 'sign in' }}</button></header>
     <main id="top">
       @if (view() === 'home') {
       <section class="page-heading">

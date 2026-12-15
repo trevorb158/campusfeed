@@ -24,8 +24,6 @@ interface FeedItem {
   publishedAt: string;
   expiresAt: string | null;
   audience: string;
-  priority?: 'URGENT' | 'GENERAL';
-  image?: string;
 }
 
 interface FeedPage { items: FeedItem[]; hasNext: boolean; }
@@ -96,7 +94,6 @@ export class App implements OnInit {
   protected readonly savedIds = signal<number[]>([]);
   protected readonly showPassword = signal(false);
   protected readonly noticeMessage = signal('');
-  protected readonly demoMode = signal(false);
   private feedPage = 0;
 
   protected filteredItems(): FeedItem[] {
@@ -121,29 +118,7 @@ export class App implements OnInit {
     if (!this.feedItems().length && !this.feedLoading()) this.loadFeed();
   }
 
-  protected openSampleFeed(): void {
-    this.demoMode.set(true);
-    this.feedItems.set([
-      { id: -1, title: 'Midterm Schedule Update', body: 'The revised examination timetable is ready for review. Check your programme’s session times before the first paper.', type: 'NEWS', publisher: 'Registrar', publishedAt: '2026-12-14T09:00:00', expiresAt: null, audience: 'All students', priority: 'URGENT', image: 'campus-preview.png' },
-      { id: -2, title: 'Library Study Hours', body: 'The library will remain open later during the examination period. Bring your student ID for entry after regular hours.', type: 'NEWS', publisher: 'College Library', publishedAt: '2026-12-13T14:30:00', expiresAt: null, audience: 'Targeted notice' },
-      { id: -3, title: 'Student Research Exhibition', body: 'Student teams can submit project summaries for the campus research exhibition through the department office.', type: 'ADVERT', publisher: 'Research Office', publishedAt: '2026-12-12T11:00:00', expiresAt: null, audience: 'All students' },
-    ]);
-    this.feedHasNext.set(false);
-    this.feedError.set('');
-    this.savedIds.set([]);
-    this.openFeed();
-  }
-
-  protected exitSampleFeed(): void {
-    this.demoMode.set(false);
-    this.feedItems.set([]);
-    this.savedIds.set([]);
-    this.noticeMessage.set('');
-    this.open('login');
-  }
-
   protected loadFeed(more = false): void {
-    if (this.demoMode()) return;
     if (this.feedLoading()) return;
     this.feedLoading.set(true);
     this.feedError.set('');
@@ -166,7 +141,7 @@ export class App implements OnInit {
   protected toggleSaved(id: number): void {
     const ids = this.savedIds().includes(id) ? this.savedIds().filter(value => value !== id) : [...this.savedIds(), id];
     this.savedIds.set(ids);
-    if (!this.demoMode() && this.account()) localStorage.setItem(`campusfeed.saved.${this.account()!.id}`, JSON.stringify(ids));
+    if (this.account()) localStorage.setItem(`campusfeed.saved.${this.account()!.id}`, JSON.stringify(ids));
   }
 
   protected async shareNotice(item: FeedItem): Promise<void> {
@@ -187,7 +162,6 @@ export class App implements OnInit {
   }
 
   protected editProfile(): void {
-    if (this.demoMode()) { this.exitSampleFeed(); return; }
     this.clearFeedback();
     this.view.set('profile');
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -222,11 +196,6 @@ export class App implements OnInit {
   }
 
   protected open(view: 'home' | 'login' | 'register'): void {
-    if (view !== 'home' && this.demoMode()) {
-      this.demoMode.set(false);
-      this.feedItems.set([]);
-      this.savedIds.set([]);
-    }
     this.clearFeedback();
     this.view.set(view);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -305,7 +274,6 @@ export class App implements OnInit {
     this.account.set(null);
     this.profile.set(null);
     this.feedItems.set([]);
-    this.demoMode.set(false);
     this.savedIds.set([]);
     this.noticeMessage.set('');
     this.view.set('login');
@@ -344,7 +312,6 @@ export class App implements OnInit {
     this.http.get<StudentProfile>(`${API}/students/me/profile`).subscribe({
       next: (profile) => {
         this.profile.set(profile);
-        this.demoMode.set(false);
         this.feedItems.set([]);
         this.profileModel = {
           fullName: profile.fullName,
