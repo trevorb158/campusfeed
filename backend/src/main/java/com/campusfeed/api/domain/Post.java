@@ -74,6 +74,40 @@ public class Post {
     protected Post() {
     }
 
+    public static Post draft(UserAccount author) {
+        Post post = new Post();
+        post.author = author;
+        post.status = PostStatus.DRAFT;
+        return post;
+    }
+
+    public void revise(String title, String body, PostType type, Department department,
+                       StudyLevel level, StudyCategory category, Gender gender,
+                       ResidenceStatus residence, LocalDateTime expiresAt) {
+        if (status != PostStatus.DRAFT) throw new IllegalStateException("Only drafts can be edited");
+        this.title = title;
+        this.body = body;
+        this.type = type;
+        this.targetDepartment = department;
+        this.targetLevel = level;
+        this.targetCategory = category;
+        this.targetGender = gender;
+        this.targetResidence = residence;
+        this.expiresAt = expiresAt;
+    }
+
+    public void publish(LocalDateTime now) {
+        if (status != PostStatus.DRAFT) throw new IllegalStateException("Only drafts can be published");
+        status = PostStatus.PUBLISHED;
+        publishedAt = now;
+    }
+
+    public void archive(LocalDateTime now) {
+        if (status == PostStatus.ARCHIVED) throw new IllegalStateException("Post is already archived");
+        status = PostStatus.ARCHIVED;
+        archivedAt = now;
+    }
+
     public Long getId() { return id; }
     public UserAccount getAuthor() { return author; }
     public String getTitle() { return title; }

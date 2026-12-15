@@ -8,11 +8,21 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Staff publishing
+
+- Added a staff workspace for composing and editing drafts, reviewing audiences, publishing, and archiving notices. Published notices appear in eligible student feeds until expiry or archival.
+- Added authenticated staff endpoints under `/api/staff/notices`. The server checks the current account, notice ownership, draft status, and audience scope on each change.
+- Department admins must target their assigned department. For this first version, unit admins and super admins can publish across the college. Unit scope needs mentor review because the database does not yet model individual units.
+- Staff can choose a specific level or a programme, residence, gender, and expiry. Leaving all audience fields open sends a notice to all students.
+- Neural suggestions remain the next phase. Staff currently choose the audience manually.
+- Published two labelled local demo notices through the staff API. Verified that the ICT Level 4 hostel student receives both notices, while the outside-hostel and Business students receive only the all-student notice. Student access to staff routes and a department admin's college-wide draft were denied with HTTP 403.
+- The Angular production build, Java compilation, and Spring Boot startup against MySQL succeeded. The optional `scripts/seed-demo-notices.py` script creates the two notices through the local API and leaves existing titles unchanged.
+
 ## 15 December · Local demo accounts
 
 - Seeded six student profiles and three staff accounts in the local MySQL database. The student profiles vary department, level, and residence for audience demonstrations.
 - Added `scripts/seed-demo-accounts.sh` and its SQL file for repeatable local setup. All seeded accounts use `password`, stored as a bcrypt hash. Existing accounts are preserved on repeat runs.
-- Added staff sign-in routing and a basic staff workspace. Publishing and scope enforcement remain to be built.
+- Added staff sign-in routing. The publishing workspace and scope enforcement are now implemented in the staff publishing update above.
 - Registration now accepts passwords of eight or more characters for the local demo workflow. The shared password is unsuitable for public deployments. See the README for the account list and setup command.
 
 ## 15 December · Dark interface and student feed
@@ -20,7 +30,7 @@
 - Rebuilt the sign-in screen with a responsive split layout, account tabs, and a password visibility control. The screen now uses the supplied campus photograph and the college logo in SVG format.
 - Added a three-column desktop dashboard and bottom navigation on phones. The feed supports search, news and advert filters, copying notices, and bookmarks stored in the browser per account.
 - Added `GET /api/students/me/feed` with pagination. It uses the signed-in student's ID and the existing eligibility rules. The public sample feed option has been removed.
-- The current backend does not support comments, club following, published media or priority fields. Staff publishing and neural suggestions remain to be implemented.
+- The current backend does not support comments, club following, published media or priority fields. Neural suggestions remain to be implemented.
 - The Angular production build and Java compilation passed. The sign-in screen and sample feed rendered in the browser. Live database delivery and account interaction checks remain outstanding for this update.
 
 ## 1. What CampusFeed is
@@ -60,7 +70,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - JPA entities map accounts, profiles, posts, and the audience values.
 - The feed repository query requires a published, non-expired, non-archived notice from an enabled author. Every selected target field must match the student profile. Null targets act as wildcards, so a post with all targets null is for all students.
 - `FeedService` requires an enabled student account with a complete audience profile before asking the repository for eligible posts.
-- The feed service is not yet exposed over HTTP. It must receive the ID of the authenticated student, not an arbitrary ID supplied by a browser.
+- `GET /api/students/me/feed` exposes the feed service using the authenticated student's ID.
 
 ### Authentication and student profile API
 
@@ -106,13 +116,13 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 | Basic presentation frontend | Implemented | Angular app fetches backend catalogue data. |
 | Responsive noticeboard layout | Implemented | Phone, tablet, desktop, and wide-screen breakpoints; account forms adapt to available width. |
 | V2 accounts/profile/posts schema | Implemented | Migration applied to local MySQL; Hibernate validates mappings at startup. |
-| Exact feed matching | Started | Repository query/service exist; no authenticated HTTP feed endpoint yet. |
+| Exact feed matching | Implemented | Authenticated endpoint and repository rules verified with contrasting demo profiles. |
 | Student registration/login/profile APIs | Implemented | JWT bearer authentication and student-only route access; staff account administration remains. |
 | Student account frontend | Implemented | Register, sign in, restore tab session, view/edit profile, and sign out. |
-| CampusFeed visual direction | First pass implemented | Chosen palette and responsive academic layout are in place; refine after mentor feedback. Feed/staff workflows remain future work. |
-| Staff authoring and publishing | Not implemented | Needs role/scope validation and review before publish. |
+| CampusFeed visual direction | Implemented | Dark responsive interface and ATC branding are in place. |
+| Staff authoring and publishing | Implemented | Drafts, audience review, publishing, archival, and ownership checks are in place. |
 | Neural audience suggestions | Not implemented | Requires dataset, training/evaluation, inference service, and staff review UI. |
-| Student feed screen and staff workflow | Not implemented | Frontend is still a foundation/demo page. |
+| Student feed screen and staff workflow | Implemented | Responsive student feed and staff workspace are connected to the API. |
 | Automated tests | Not run | Build/compile checks are not a substitute for tests. |
 
 ## 6. Technical tools and structure
@@ -136,15 +146,11 @@ Useful source locations:
 
 ## 7. What remains
 
-1. Apply and verify Flyway V2 against the local MySQL database.
-2. Add staff account setup/admin, post creation/editing, and validate that staff may publish only within their allowed scope.
-3. Expose the existing feed matching service through an authenticated student feed endpoint; support pagination and post type filters as needed.
-4. Build the phone-sized student feed and staff publishing/review screens.
-5. Create and label a balanced audience dataset, including hard-negative examples and varied ways to write levels (for example “Level 4”, “Level Four”, “L4”).
-6. Train/evaluate the MLP classifier, report class-level metrics, and add the audience suggestion endpoint with a safe unavailable/low-confidence fallback.
-7. Connect AI suggestions to staff review; store accepted suggestions and edits so evaluation/override rates can be reported.
-8. Add automated checks for audience matching, all-student notices, role access, model evaluation, and the main user workflows.
-9. Prepare repeatable demo data, setup instructions, limitations, and a mentor presentation.
+1. Create and label a balanced audience dataset, including hard-negative examples and varied ways to write levels such as “Level 4”, “Level Four”, and “L4”.
+2. Train and evaluate the MLP classifier, report class-level metrics, and add the audience suggestion endpoint with a safe unavailable or low-confidence fallback.
+3. Connect AI suggestions to staff review and store accepted suggestions and edits for evaluation.
+4. Add automated checks for audience matching, all-student notices, role access, model evaluation, and the main user workflows.
+5. Refine unit permissions with mentor feedback and prepare setup instructions, limitations, and the final presentation.
 
 ## 8. Working timeline to 11 January 2027
 
@@ -183,6 +189,6 @@ Study these concepts while reviewing the account flow:
 - CORS: why the backend must allow the exact local frontend origin and port.
 - Authentication versus authorization: how the backend identifies a student and checks their role.
 
-Next, learn staff roles and server-side authorization before we build post creation. The browser must never decide which student IDs or staff permissions are valid.
+Next, learn text features, training and validation splits, and multilayer perceptrons. Review how the staff service checks permissions and how the feed query applies the approved audience.
 
 See the phase-one video links and mentor checkpoints in `docs/PROJECT_DIRECTION.md`. We will add focused learning links for the next phase as we begin it.

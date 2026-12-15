@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { StaffWorkspace } from './staff-workspace';
 
 interface Department {
   id: number;
@@ -39,6 +40,8 @@ interface Account {
   email: string;
   fullName: string;
   role: string;
+  departmentId: number | null;
+  departmentName: string | null;
 }
 
 interface StudentProfile {
@@ -69,7 +72,7 @@ const TOKEN_KEY = 'campusfeed.access-token';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule],
+  imports: [FormsModule, StaffWorkspace],
   templateUrl: './app.html',
 })
 export class App implements OnInit {

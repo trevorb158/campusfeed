@@ -5,13 +5,34 @@ import com.campusfeed.api.domain.StudyCategory;
 import com.campusfeed.api.domain.Gender;
 import com.campusfeed.api.domain.ResidenceStatus;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
+
+    @Query("""
+            select p from Post p join fetch p.author
+            left join fetch p.targetDepartment left join fetch p.targetLevel
+            where p.author.id = :authorId order by p.createdAt desc, p.id desc
+            """)
+    List<Post> findByAuthor(@Param("authorId") Long authorId);
+
+    @Query("""
+            select p from Post p join fetch p.author
+            left join fetch p.targetDepartment left join fetch p.targetLevel where p.id = :id
+            """)
+    Optional<Post> findWithAudience(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Post p where p.id = :id")
+    Optional<Post> findLockedById(@Param("id") Long id);
 
     @Query("""
             select p from Post p

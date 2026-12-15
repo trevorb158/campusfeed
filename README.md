@@ -77,7 +77,19 @@ The script creates nine local demo accounts. Every seeded account uses `password
 | `demo.unit.staff@campusfeed.test` | Unit admin |
 | `demo.super.admin@campusfeed.test` | Super admin |
 
-Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff currently see a basic workspace. Publishing and scope enforcement are planned for the next phase. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
+Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff can now save drafts, review their audience, publish, and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can currently publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
+
+### Demonstrate audience filtering
+
+With the backend running, optionally publish two labelled demo notices through the local API.
+
+```bash
+python3 scripts/seed-demo-notices.py
+```
+
+The script leaves existing notices with the same titles unchanged. It publishes one notice for ICT Level 4 hostel students and one for all students. Sign in as `demo.ict.l4.hostel@campusfeed.test`, then as `demo.ict.l4.outside@campusfeed.test` to compare feeds. Both use `password`.
+
+Staff API routes are `GET` and `POST /api/staff/notices`, `PUT /api/staff/notices/{id}`, and `POST /api/staff/notices/{id}/publish` or `/archive`. Students read `GET /api/students/me/feed?page=0`. Staff can manage only their own notices. A draft may be edited before publishing. Archiving removes a notice from student feeds.
 
 ## Project structure
 

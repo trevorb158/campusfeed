@@ -52,6 +52,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/meta/**").permitAll()
                         .requestMatchers("/api/students/**").hasRole("STUDENT")
+                        .requestMatchers("/api/staff/**").hasAnyRole("SUPER_ADMIN", "DEPT_ADMIN", "UNIT_ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
