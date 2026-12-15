@@ -10,6 +10,12 @@ interface Notice {
   departmentId: number | null; levelCode: string | null; category: string | null;
   gender: string | null; residence: string | null; expiresAt: string | null; publishedAt: string | null;
 }
+interface Prediction { value: string; confidence: number; }
+interface Suggestions {
+  department: { id: number; code: string; confidence: number } | null;
+  studyTarget: Prediction | null;
+  residence: Prediction | null;
+}
 interface NoticeForm {
   title: string; body: string; type: string; departmentId: number | null;
   studyTarget: string; gender: string; residence: string; expiresAt: string;
@@ -29,6 +35,10 @@ export class StaffWorkspace implements OnInit {
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
 
+  protected readonly suggestions = signal<Suggestions | null>(null);
+  protected readonly suggesting = signal(false);
+  protected readonly suggestionMessage = signal('');
+  private suggestionVersion = 0;
   protected readonly notices = signal<Notice[]>([]);
   protected readonly busy = signal(false);
   protected readonly loading = signal(false);
@@ -49,7 +59,57 @@ export class StaffWorkspace implements OnInit {
     });
   }
 
+  protected clearSuggestions(): void {
+    this.suggestionVersion++;
+    this.suggestions.set(null);
+    this.suggestionMessage.set('');
+  }
+
+  protected requestSuggestions(): void {
+    if (this.suggesting() || !this.form.title.trim() || !this.form.body.trim()) return;
+    this.clearSuggestions();
+    const version = this.suggestionVersion;
+    this.suggesting.set(true);
+    this.http.post<Suggestions>('http://localhost:8080/api/staff/audience-suggestions', {
+      title: this.form.title, body: this.form.body,
+    }).subscribe({
+      next: result => {
+        this.suggesting.set(false);
+        if (version !== this.suggestionVersion) return;
+        this.suggestions.set(result);
+        if (!result.department && !result.studyTarget && !result.residence) {
+          this.suggestionMessage.set('No confident suggestions. Select the audience manually.');
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        this.suggesting.set(false);
+        if (version === this.suggestionVersion) this.suggestionMessage.set(this.describe(error));
+      },
+    });
+  }
+
+  protected applySuggestions(): void {
+    const suggestion = this.suggestions();
+    if (!suggestion) return;
+    if (suggestion.department && this.account().role !== 'DEPT_ADMIN') {
+      this.form.departmentId = suggestion.department.id;
+    }
+    if (suggestion.studyTarget) this.form.studyTarget = suggestion.studyTarget.value;
+    if (suggestion.residence) this.form.residence = suggestion.residence.value;
+    this.suggestions.set(null);
+    this.suggestionMessage.set('Suggestions applied. Review the audience fields before saving.');
+  }
+
+  protected studySuggestionLabel(value: string): string {
+    const [kind, code] = value.split(':');
+    if (kind === 'level') return this.levels().find(level => level.code === code)?.displayName ?? code;
+    return code === 'VETA' ? 'VETA' : code === 'DIPLOMA' ? 'Diploma' : 'Degree';
+  }
+
+  protected percent(confidence: number): string { return Math.round(confidence * 100) + '%'; }
+
   protected reset(): void {
+    this.clearSuggestions();
     this.editingId.set(null);
     this.form = this.emptyForm();
     if (this.account().role === 'DEPT_ADMIN') this.form.departmentId = this.account().departmentId;
@@ -57,6 +117,7 @@ export class StaffWorkspace implements OnInit {
   }
 
   protected edit(notice: Notice): void {
+    this.clearSuggestions();
     this.editingId.set(notice.id);
     this.form = {
       title: notice.title, body: notice.body, type: notice.type, departmentId: notice.departmentId,

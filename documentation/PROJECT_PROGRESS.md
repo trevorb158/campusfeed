@@ -8,13 +8,21 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
+## 15 December · Neural audience suggestions
+
+- Added a local Python feed-forward neural classifier with a 24-unit hidden layer and separate outputs for department, study group and residence. Training uses synthetic notice examples and a fixed seed. The trained weights are included in `ml-service/model.json`.
+- Added an authenticated staff endpoint that calls the local model, validates labels and enforces department-admin scope. Gender remains a manual choice.
+- Added a staff action to analyze the title and content, review model scores and apply suggested fields. Missing suggestions leave existing choices unchanged. Staff still save and publish explicitly, and backend eligibility rules determine delivery.
+- The model passed unit checks and the frontend production build and backend compilation passed. Synthetic held-out examples share audience phrases with training, so their high accuracy does not establish real-world performance.
+- Start the service with `python3 ml-service/server.py`. See [the model guide](../ml-service/README.md) for training, limitations and next steps. The next checkpoint is evaluation on reviewed campus notices and end-to-end testing with the running database.
+
 ## 15 December · Staff publishing
 
 - Added a staff workspace for composing and editing drafts, reviewing audiences, publishing, and archiving notices. Published notices appear in eligible student feeds until expiry or archival.
 - Added authenticated staff endpoints under `/api/staff/notices`. The server checks the current account, notice ownership, draft status, and audience scope on each change.
 - Department admins must target their assigned department. For this first version, unit admins and super admins can publish across the college. Unit scope needs mentor review because the database does not yet model individual units.
 - Staff can choose a specific level or a programme, residence, gender, and expiry. Leaving all audience fields open sends a notice to all students.
-- Neural suggestions remain the next phase. Staff currently choose the audience manually.
+- At this checkpoint staff chose the audience manually. The neural suggestion update above adds optional assistance.
 - Published two labelled local demo notices through the staff API. Verified that the ICT Level 4 hostel student receives both notices, while the outside-hostel and Business students receive only the all-student notice. Student access to staff routes and a department admin's college-wide draft were denied with HTTP 403.
 - The Angular production build, Java compilation, and Spring Boot startup against MySQL succeeded. The optional `scripts/seed-demo-notices.py` script creates the two notices through the local API and leaves existing titles unchanged.
 
@@ -51,7 +59,7 @@ The project borrows the two-stage pattern used by recommendation systems:
 1. **Eligibility filtering:** exact backend rules decide which notices a student may receive. This step is mandatory and always comes first.
 2. **Optional ranking:** a later step may order eligible notices by urgency or student interests. Ranking can reorder eligible notices, but it must never make an ineligible notice appear. Engagement-based personalization is later work because the project does not yet have reliable student interaction data.
 
-The first visible AI task will be **audience suggestion**. A small neural text classifier will read a notice title and body and suggest structured labels with confidence scores. The planned model is scikit-learn `MLPClassifier` with TF-IDF text features. Staff will confirm or edit suggestions before publishing. The AI will not publish notices or make the final access decision; the backend rules enforce delivery.
+The first visible AI task is **audience suggestion**. The local Python classifier reads a notice title and body and suggests structured labels with model scores. It uses normalized word and bigram counts, a tanh hidden layer and separate softmax outputs. Staff confirm or edit suggestions before publishing. Backend rules enforce delivery.
 
 Level wording will be normalized before classification: “Level 4”, “Level Four”, and “L4” map to the canonical code `L4`. Training examples must distinguish actual targeting from an incidental mention, such as “Level 4 students should attend” versus “Level 4 is a prerequisite.” We will report held-out evaluation results and keep ambiguous/low-confidence fields for staff to decide.
 
@@ -130,7 +138,7 @@ Level wording will be normalized before classification: “Level 4”, “Level 
 - **Backend:** Java 21, Spring Boot 4.2, Spring Data JPA, Bean Validation, Flyway.
 - **Database:** MySQL 8.4, run locally with Docker Compose.
 - **Frontend:** Angular 22, TypeScript, Angular `HttpClient` and signals.
-- **Planned ML:** Python and scikit-learn; TF-IDF features plus `MLPClassifier` for neural text classification.
+- **ML:** Python standard library, normalized word and bigram features, and a feed-forward neural classifier trained with backpropagation.
 - **Build tools:** Maven wrapper for the backend; npm for the frontend.
 
 Useful source locations:
@@ -147,8 +155,8 @@ Useful source locations:
 ## 7. What remains
 
 1. Create and label a balanced audience dataset, including hard-negative examples and varied ways to write levels such as “Level 4”, “Level Four”, and “L4”.
-2. Train and evaluate the MLP classifier, report class-level metrics, and add the audience suggestion endpoint with a safe unavailable or low-confidence fallback.
-3. Connect AI suggestions to staff review and store accepted suggestions and edits for evaluation.
+2. Evaluate the current classifier on real reviewed notices and report class-level metrics. The suggestion endpoint and manual fallback are implemented.
+3. Store reviewed suggestions and edits for evaluation. Staff review and apply suggestions in the current workspace.
 4. Add automated checks for audience matching, all-student notices, role access, model evaluation, and the main user workflows.
 5. Refine unit permissions with mentor feedback and prepare setup instructions, limitations, and the final presentation.
 

@@ -43,3 +43,7 @@ textarea { resize: vertical; }
   .workspace-heading { padding-top: 22px; }
   .staff-identity { width: 100%; justify-content: space-between; }
 }
+
+.suggestion-panel { border-left: 3px solid var(--orange); padding: 10px 14px; background: var(--glass); border-radius: 0 10px 10px 0; }
+.suggestion-panel .hint { margin: 7px 0; }
+.suggestion-panel ul { padding-left: 20px; font-size: 14px; }

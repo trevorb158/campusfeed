@@ -4,7 +4,7 @@ AI-assisted college news portal. Staff approve AI-suggested audiences; the backe
 
 ## Current phase
 
-Phase 1 connects the Spring Boot API, MySQL reference data, and a simple Angular presentation page. See [the project direction and mentor checkpoints](docs/PROJECT_DIRECTION.md) and the original [software requirements specification](docs/SRS.md).
+The Spring Boot API, MySQL database and Angular app support staff publishing and student feeds. A local neural service now suggests audience fields for staff review. See [the project direction and mentor checkpoints](docs/PROJECT_DIRECTION.md) and the original [software requirements specification](docs/SRS.md).
 
 ## Run the current foundation
 
@@ -79,6 +79,16 @@ The script creates nine local demo accounts. Every seeded account uses `password
 
 Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff can now save drafts, review their audience, publish, and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can currently publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
 
+### Run neural audience suggestions
+
+Start the local Python service in a separate terminal before using the staff workspace.
+
+```bash
+python3 ml-service/server.py
+```
+
+Enter a notice title and content, then select **Suggest audience with AI**. Review and apply the suggested fields before saving. If the service is unavailable, staff can still select the audience manually. See [the model guide](ml-service/README.md) for training, limitations and tests.
+
 ### Demonstrate audience filtering
 
 With the backend running, optionally publish two labelled demo notices through the local API.
@@ -95,6 +105,6 @@ Staff API routes are `GET` and `POST /api/staff/notices`, `PUT /api/staff/notice
 
 - `backend/`: Spring Boot API, JPA domain classes, and Flyway migrations.
 - `frontend/`: Angular application.
-- `ml-service/`: planned neural text-classification service.
+- `ml-service/`: local neural text-classification service and training data generator.
 - `docs/`: requirements, product-direction addendum, and mentor checkpoints.
 - `scripts/`: environment setup and local run helpers.

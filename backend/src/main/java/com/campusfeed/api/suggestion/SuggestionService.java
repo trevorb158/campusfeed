@@ -1,0 +1,93 @@
+package com.campusfeed.api.suggestion;
+
+import com.campusfeed.api.domain.AccountRole;
+import com.campusfeed.api.domain.Department;
+import com.campusfeed.api.repository.DepartmentRepository;
+import com.campusfeed.api.repository.StudyLevelRepository;
+import com.campusfeed.api.repository.UserAccountRepository;
+import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class SuggestionService {
+    public record Prediction(String value, Double confidence) {}
+    public record Response(Prediction department, Prediction studyTarget, Prediction residence) {}
+    public record DepartmentSuggestion(Long id, String code, Double confidence) {}
+    public record Result(DepartmentSuggestion department, Prediction studyTarget, Prediction residence) {}
+
+    private final UserAccountRepository users;
+    private final DepartmentRepository departments;
+    private final StudyLevelRepository levels;
+    private final RestClient client;
+
+    public SuggestionService(UserAccountRepository users, DepartmentRepository departments,
+                             StudyLevelRepository levels, @Value("${campusfeed.ml.url}") String url) {
+        this.users = users;
+        this.departments = departments;
+        this.levels = levels;
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(5000);
+        this.client = RestClient.builder().baseUrl(url).requestFactory(factory).build();
+    }
+
+    @Transactional(readOnly = true)
+    public Result suggest(Long accountId, SuggestionController.Request request) {
+        var account = users.findByIdAndEnabledTrue(accountId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account unavailable"));
+        if (account.getRole() == AccountRole.STUDENT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff access required");
+        }
+        // Resolve scope while the persistence session is open.
+        Long allowedDepartment = account.getRole() == AccountRole.DEPT_ADMIN && account.getDepartment() != null
+                ? account.getDepartment().getId() : null;
+        if (account.getRole() == AccountRole.DEPT_ADMIN && allowedDepartment == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Department assignment required");
+        }
+        Response prediction;
+        try {
+            prediction = client.post().uri("/predict").body(request).retrieve().body(Response.class);
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "The suggestion service is unavailable. You can still select the audience manually.");
+        }
+        if (prediction == null) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Empty suggestion response");
+        }
+        DepartmentSuggestion department = null;
+        Prediction dep = prediction.department();
+        if (valid(dep)) {
+            var match = departments.findAll().stream()
+                    .filter(d -> d.getCode().equals(dep.value()))
+                    .filter(d -> allowedDepartment == null || d.getId().equals(allowedDepartment))
+                    .findFirst();
+            if (match.isPresent()) {
+                Department d = match.get();
+                department = new DepartmentSuggestion(d.getId(), d.getCode(), dep.confidence());
+            }
+        }
+        Prediction study = prediction.studyTarget();
+        if (valid(study)) {
+            String value = study.value();
+            boolean knownCategory = Set.of("category:VETA", "category:DIPLOMA", "category:DEGREE").contains(value);
+            boolean knownLevel = value.startsWith("level:") && levels.findByCode(value.substring(6)).isPresent();
+            if (!knownCategory && !knownLevel) study = null;
+        } else study = null;
+        Prediction residence = prediction.residence();
+        if (!valid(residence) || !Set.of("HOSTEL", "NON_HOSTEL").contains(residence.value())) residence = null;
+        return new Result(department, study, residence);
+    }
+
+    private boolean valid(Prediction prediction) {
+        return prediction != null && prediction.value() != null && prediction.confidence() != null
+                && Double.isFinite(prediction.confidence()) && prediction.confidence() >= 0.65
+                && prediction.confidence() <= 1;
+    }
+}

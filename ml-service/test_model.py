@@ -1,0 +1,36 @@
+import json
+import unittest
+from pathlib import Path
+from model import HEADS, predict, tokens
+
+
+class ModelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.model = json.loads(Path(__file__).with_name("model.json").read_text())
+
+    def test_level_aliases(self):
+        self.assertEqual(tokens("Level Four"), tokens("level 4"))
+        self.assertEqual(tokens("NTA 4"), tokens("Level 4"))
+        self.assertEqual(tokens("Level seven one"), tokens("L7-1"))
+
+    def test_unknown_text_abstains(self):
+        result = predict(self.model, "zxqvplm")
+        self.assertTrue(all(field["value"] is None for field in result.values()))
+
+    def test_outputs_use_known_labels(self):
+        for text in ["ICT Level 4 hostel residents", "Business diploma students outside the hostel",
+                     "All students check the examination timetable"]:
+            for head, prediction in predict(self.model, text).items():
+                self.assertIn(prediction["value"], [None] + HEADS[head])
+                self.assertTrue(0 <= prediction["confidence"] <= 1)
+
+    def test_example_target(self):
+        result = predict(self.model, "Level Four ICT hostel residents")
+        self.assertEqual(result["department"]["value"], "ICT")
+        self.assertEqual(result["studyTarget"]["value"], "level:L4")
+        self.assertEqual(result["residence"]["value"], "HOSTEL")
+
+
+if __name__ == "__main__":
+    unittest.main()

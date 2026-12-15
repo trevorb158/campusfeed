@@ -12,10 +12,25 @@
         @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
         @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
         <form (ngSubmit)="save()" #noticeForm="ngForm">
-          <label>Title<input name="title" [(ngModel)]="form.title" maxlength="180" required placeholder="Notice title"></label>
+          <label>Title<input name="title" [(ngModel)]="form.title" (ngModelChange)="clearSuggestions()" maxlength="180" required placeholder="Notice title"></label>
           <label>Notice type<select name="type" [(ngModel)]="form.type"><option value="NEWS">News</option><option value="ADVERT">Advert</option></select></label>
-          <label class="wide">Content<textarea name="body" [(ngModel)]="form.body" maxlength="10000" rows="5" required placeholder="Write the announcement"></textarea></label>
+          <label class="wide">Content<textarea name="body" [(ngModel)]="form.body" (ngModelChange)="clearSuggestions()" maxlength="10000" rows="5" required placeholder="Write the announcement"></textarea></label>
           <div class="audience-heading wide"><h3>Audience</h3><p>Students must match every selected restriction. Leave fields open for all students.</p></div>
+          <div class="suggestion-panel wide">
+            <button class="secondary-button" type="button" [disabled]="suggesting() || !form.title.trim() || !form.body.trim()" (click)="requestSuggestions()">{{ suggesting() ? 'Analyzing…' : 'Suggest audience with AI' }}</button>
+            <p class="hint">The model reads the title and content. Review its suggestions before applying them. Scores are not guarantees of accuracy.</p>
+            @if (suggestions(); as suggestion) {
+              @if (suggestion.department || suggestion.studyTarget || suggestion.residence) {
+                <ul>
+                  @if (suggestion.department) { <li>Department · {{ suggestion.department.code }} ({{ percent(suggestion.department.confidence) }})</li> }
+                  @if (suggestion.studyTarget) { <li>Study group · {{ studySuggestionLabel(suggestion.studyTarget.value) }} ({{ percent(suggestion.studyTarget.confidence) }})</li> }
+                  @if (suggestion.residence) { <li>Residence · {{ suggestion.residence.value === 'HOSTEL' ? 'College hostel' : 'Outside hostel' }} ({{ percent(suggestion.residence.confidence) }})</li> }
+                </ul>
+                <button class="secondary-button" type="button" (click)="applySuggestions()">Apply suggested fields</button>
+              }
+            }
+            @if (suggestionMessage()) { <p class="hint" role="status">{{ suggestionMessage() }}</p> }
+          </div>
           <label>Department<select name="department" [(ngModel)]="form.departmentId" [disabled]="account().role === 'DEPT_ADMIN'">
             <option [ngValue]="null">All departments</option>
             @for (department of departments(); track department.id) {
