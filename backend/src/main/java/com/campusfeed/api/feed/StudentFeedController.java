@@ -35,14 +35,18 @@ public class StudentFeedController {
 
     public record FeedPage(List<FeedItem> items, boolean hasNext) {}
 
-    public record FeedItem(Long id, String title, String body, PostType type, String publisher,
+    public record FeedItem(Long id, String title, String body, PostType type, String publisher, String office,
                            LocalDateTime publishedAt, LocalDateTime expiresAt, String audience, boolean photoPresent) {
         static FeedItem from(Post post) {
             boolean unrestricted = post.getTargetDepartment() == null && post.getTargetLevel() == null
                     && post.getTargetCategory() == null && post.getTargetGender() == null
                     && post.getTargetResidence() == null && post.getTargetLoanStatus() == null;
+            var author = post.getAuthor();
+            String office = author.getOfficeName() != null && !author.getOfficeName().isBlank()
+                    ? author.getOfficeName()
+                    : author.getDepartment() != null ? author.getDepartment().getName() : "College administration";
             return new FeedItem(post.getId(), post.getTitle(), post.getBody(), post.getType(),
-                    post.getAuthor().getFullName(), post.getPublishedAt(), post.getExpiresAt(),
+                    author.getFullName(), office, post.getPublishedAt(), post.getExpiresAt(),
                     unrestricted ? "All students" : "Targeted notice", post.isPhotoPresent());
         }
     }

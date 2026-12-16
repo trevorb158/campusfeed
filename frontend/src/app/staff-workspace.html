@@ -1,27 +1,30 @@
 <div class="workspace">
   <header class="workspace-header">
-    <div class="brand"><span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span><span>CampusFeed<small>Staff Portal</small></span></div>
-    <div class="staff-identity"><span>{{ account().fullName }}<small>{{ account().role.replace('_', ' ') }}</small></span>
-      <button type="button" class="secondary-button" (click)="evaluationOpen.set(!evaluationOpen())">{{ evaluationOpen() ? 'Notice workspace' : 'AI evaluation' }}</button>
-      <button type="button" class="secondary-button" (click)="signOut.emit()">Sign out</button></div>
+    <div class="brand"><span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span><span>CampusFeed<small>Staff workspace</small></span></div>
+    <div class="staff-identity"><span>{{ account().fullName }}</span><button type="button" class="secondary-button" (click)="signOut.emit()">Sign out</button></div>
   </header>
+  <nav class="workspace-nav" aria-label="Staff workspace">
+    <button type="button" [class.selected]="page() === 'new'" (click)="navigate('new')">New announcement</button>
+    <button type="button" [class.selected]="page() === 'notices'" (click)="navigate('notices')">My announcements</button>
+    <button type="button" [class.selected]="page() === 'evaluation'" (click)="navigate('evaluation')">AI evaluation</button>
+  </nav>
   <main>
-    @if (evaluationOpen()) {
+    @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
+    @if (page() === 'evaluation') {
       <app-ai-evaluation />
-    } @else {
-    <div class="workspace-heading"><p class="eyebrow">Staff workspace</p><h1>Publish campus notices</h1><p>Write a notice and publish it to the students it reaches.</p></div>
-    <div class="workspace-grid">
+    } @else if (page() === 'new') {
       <section id="notice-editor" class="panel editor">
-        <p class="eyebrow">{{ editingId() === null ? 'New notice' : 'Edit draft' }}</p>
-        <h2>{{ editingId() === null ? 'Compose a draft' : 'Update draft' }}</h2>
-        @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
-        @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
+
+        <h2>{{ editingId() === null ? 'New announcement' : 'Edit draft' }}</h2>
+
+
         <form (ngSubmit)="save(true)" #noticeForm="ngForm">
-          <label>Title<input name="title" [(ngModel)]="form.title" (ngModelChange)="clearSuggestions()" maxlength="180" required placeholder="Notice title"></label>
-          <label>Notice type<select name="type" [(ngModel)]="form.type"><option value="NEWS">News</option><option value="ADVERT">Advert</option></select></label>
+          <label>Title<input name="title" [(ngModel)]="form.title" (ngModelChange)="clearSuggestions()" maxlength="180" required placeholder="Announcement title"></label>
+          <label>Announcement type<select name="type" [(ngModel)]="form.type"><option value="NEWS">Announcement</option><option value="ADVERT">Advert</option></select></label>
           <label class="wide">Content<textarea name="body" [(ngModel)]="form.body" (ngModelChange)="clearSuggestions()" maxlength="10000" rows="5" required placeholder="Write the announcement"></textarea></label>
           <div class="photo-field wide">
-            <label>Notice photo <span class="hint">Optional JPEG or PNG, up to 5 MB</span>
+            <label>Announcement photo <span class="hint">Optional JPEG or PNG, up to 5 MB</span>
               <input #photoInput type="file" accept="image/jpeg,image/png" (change)="selectPhoto($event)">
             </label>
             @if (photoPreview()) { <img class="photo-preview" [src]="photoPreview()" alt="Selected photo preview"> }
@@ -81,38 +84,51 @@
           }
           <label class="wide">Expiry <span class="hint">Optional, using local time</span><input type="datetime-local" name="expiresAt" [(ngModel)]="form.expiresAt"></label>
           @if (!automatic() && !validAudience()) { <p class="hint wide" role="status">Choose a current audience option or explicitly select Any before saving.</p> }
-          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid || (!automatic() && (!validAudience() || (reviewRequired() && !reviewed())))">{{ busy() ? 'Working…' : 'Publish notice' }}</button>
+          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid || (!automatic() && (!validAudience() || (reviewRequired() && !reviewed())))">{{ busy() ? 'Working…' : 'Publish announcement' }}</button>
             <button class="secondary-button" type="button" (click)="save()" [disabled]="busy() || noticeForm.invalid || (!automatic() && !validAudience())">Save draft</button>
             @if (editingId() !== null) { <button type="button" class="secondary-button" (click)="reset()">Cancel edit</button> }
           </div>
         </form>
       </section>
-      <section class="panel notices">
-        <div class="list-heading"><div><p class="eyebrow">Your notices</p><h2>Drafts and published</h2></div><button class="secondary-button" type="button" [disabled]="loading()" (click)="reload()">Refresh</button></div>
-        @if (loading()) { <p role="status">Loading notices…</p> }
-        @for (notice of notices(); track notice.id) {
-          <article class="notice-item">
-            <div class="notice-meta"><span class="status">{{ notice.status }}</span><span>{{ notice.type }}</span></div>
-            <h3>{{ notice.title }}</h3><p class="notice-body">{{ notice.body }}</p>
-            @if (notice.photoPresent) { <app-notice-photo [postId]="notice.id" [staff]="true" [alt]="'Illustration for ' + notice.title" /> }
-            <p class="audience-label"><strong>Audience</strong> {{ audienceText(notice) }}</p>
-            @if (notice.expiresAt) { <p class="hint">Expires {{ notice.expiresAt.replace('T', ' ') }}</p> }
-            <div class="form-actions">
-              @if (notice.status === 'DRAFT') {
-                <button class="secondary-button" type="button" (click)="edit(notice)">Edit</button>
-                <button class="secondary-button" type="button" [disabled]="editingId() === notice.id || busy()" (click)="publishDraft(notice)">Publish</button>
-              }
-              @if (notice.status !== 'ARCHIVED') { <button class="secondary-button" type="button" (click)="pending.set({id: notice.id, action: 'archive'})">Archive</button> }
-            </div>
-            @if (pending()?.id === notice.id) {
-              <div class="confirmation" role="status"><p>{{ confirmText(notice, pending()!.action) }}</p>
-                <div class="form-actions"><button class="primary-button" type="button" [disabled]="busy()" (click)="act()">Confirm</button><button class="secondary-button" type="button" (click)="pending.set(null)">Cancel</button></div>
-              </div>
-            }
-          </article>
-        } @empty { @if (!loading()) { <p class="empty">No notices yet. Save your first draft using the form.</p> } }
+
+    } @else {
+      <section class="notice-management">
+        <div class="list-heading"><h1>My announcements</h1><button class="secondary-button" type="button" [disabled]="loading()" (click)="reload()">Refresh</button></div>
+        @if (loading()) { <p role="status">Loading announcements…</p> }
+        @if (notices().length) {
+          <div class="table-wrap">
+            <table class="notice-table">
+              <thead><tr><th scope="col">Title</th><th scope="col">Audience</th><th scope="col">Status</th><th scope="col">Expiry</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                @for (notice of notices(); track notice.id) {
+                  <tr>
+                    <td data-label="Title"><details><summary>{{ notice.title }}</summary><p class="notice-body">{{ notice.body }}</p>
+                      @if (notice.photoPresent) { <app-notice-photo [postId]="notice.id" [staff]="true" [fullSize]="true" alt="Announcement photo" /> }
+                    </details></td>
+                    <td data-label="Audience">{{ audienceText(notice) }}</td>
+                    <td data-label="Status">{{ notice.status | titlecase }}</td>
+                    <td data-label="Expiry">{{ notice.expiresAt ? (notice.expiresAt | date:'d MMM y, HH:mm') : 'No expiry' }}</td>
+                    <td data-label="Actions">
+                      <div class="form-actions">
+                        @if (notice.status === 'DRAFT') {
+                          <button class="secondary-button" type="button" (click)="edit(notice)">Edit</button>
+                          <button class="secondary-button" type="button" [disabled]="busy()" (click)="publishDraft(notice)">Publish</button>
+                        }
+                        @if (notice.status !== 'ARCHIVED') { <button class="secondary-button" type="button" (click)="pending.set({id: notice.id, action: 'archive'})">Archive</button> }
+                      </div>
+                      @if (pending()?.id === notice.id) {
+                        <div class="confirmation" role="status"><p>{{ confirmText(notice, pending()!.action) }}</p>
+                          <div class="form-actions"><button class="primary-button" type="button" [disabled]="busy()" (click)="act()">Confirm</button><button class="secondary-button" type="button" (click)="pending.set(null)">Cancel</button></div>
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!loading()) { <p class="empty">No announcements yet. Create one using New announcement.</p> }
       </section>
-    </div>
     }
   </main>
 </div>

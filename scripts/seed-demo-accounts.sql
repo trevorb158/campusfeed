@@ -50,3 +50,7 @@ UPDATE users SET loan_status = 'HESLB' WHERE email IN
 UPDATE users SET loan_status = 'PRIVATE' WHERE email IN
  ('ict.l4.outside@campusfeed.test','electrical.veta@campusfeed.test') AND loan_status = 'UNDISCLOSED';
 UPDATE users SET loan_status = 'GOVERNMENT_SPONSORED' WHERE email = 'ict.l5.hostel@campusfeed.test' AND loan_status = 'UNDISCLOSED';
+
+-- Issuing office labels for these local demonstration accounts.
+UPDATE users SET office_name = 'Registrar' WHERE email = 'super.admin@campusfeed.test' AND office_name IS NULL;
+UPDATE users SET office_name = 'College services' WHERE email = 'unit.staff@campusfeed.test' AND office_name IS NULL;

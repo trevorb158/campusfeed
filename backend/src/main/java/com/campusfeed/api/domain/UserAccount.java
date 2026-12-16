@@ -29,6 +29,9 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 
+    @Column(name = "office_name", length = 120)
+    private String officeName;
+
     @Column(name = "registration_number", unique = true, length = 40)
     private String registrationNumber;
 
@@ -102,6 +105,7 @@ public class UserAccount {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }
+    public String getOfficeName() { return officeName; }
     public String getRegistrationNumber() { return registrationNumber; }
     public AccountRole getRole() { return role; }
     public Department getDepartment() { return department; }

@@ -4,7 +4,9 @@ import { Component, OnInit, effect, inject, signal, untracked } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { StaffWorkspace } from './staff-workspace';
-import { NoticePhoto } from './notice-photo';
+import { NoticeCard } from './notice-card';
+import { NoticeDetail } from './notice-detail';
+import { FeedItem } from './notice';
 import { SessionExpiry } from './session-expiry';
 
 interface Department {
@@ -18,19 +20,7 @@ type Gender = 'FEMALE' | 'MALE';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
 type LoanStatus = 'PRIVATE' | 'HESLB' | 'GOVERNMENT_SPONSORED';
 type View = 'home' | 'login' | 'register' | 'profile' | 'feed' | 'staff';
-type FeedFilter = 'ALL' | 'NEWS' | 'ADVERT' | 'SAVED';
-
-interface FeedItem {
-  id: number;
-  title: string;
-  body: string;
-  type: 'NEWS' | 'ADVERT';
-  publisher: string;
-  publishedAt: string;
-  expiresAt: string | null;
-  audience: string;
-  photoPresent: boolean;
-}
+type FeedFilter = 'ALL' | 'RECENT' | 'NEWS' | 'ADVERT' | 'SAVED';
 
 interface FeedPage { items: FeedItem[]; hasNext: boolean; }
 
@@ -77,7 +67,7 @@ const TOKEN_KEY = 'campusfeed.access-token';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, StaffWorkspace, NoticePhoto],
+  imports: [FormsModule, StaffWorkspace, NoticeCard, NoticeDetail],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -111,10 +101,14 @@ export class App implements OnInit {
   protected readonly feedError = signal('');
   protected readonly feedHasNext = signal(false);
   protected readonly filter = signal<FeedFilter>('ALL');
+  protected readonly filters: { id: FeedFilter; label: string }[] = [
+    { id: 'ALL', label: 'All' }, { id: 'RECENT', label: 'Recent' },
+    { id: 'NEWS', label: 'Announcements' }, { id: 'ADVERT', label: 'Adverts' },
+  ];
+  protected readonly selectedNotice = signal<FeedItem | null>(null);
   protected readonly search = signal('');
   protected readonly savedIds = signal<number[]>([]);
   protected readonly showPassword = signal(false);
-  protected readonly portal = signal<'Student' | 'Staff'>('Student');
   protected readonly noticeMessage = signal('');
   private feedPage = 0;
 
@@ -122,7 +116,9 @@ export class App implements OnInit {
     const query = this.search().trim().toLowerCase();
     const filter = this.filter();
     return this.feedItems().filter(item =>
-      (filter === 'ALL' || (filter === 'SAVED' ? this.savedIds().includes(item.id) : item.type === filter)) &&
+      (filter === 'ALL' || (filter === 'SAVED' ? this.savedIds().includes(item.id)
+        : filter === 'RECENT' ? new Date(item.publishedAt).getTime() >= Date.now() - 7 * 24 * 60 * 60 * 1000
+        : item.type === filter)) &&
       (!query || `${item.title} ${item.body} ${item.publisher}`.toLowerCase().includes(query)));
   }
 
@@ -169,9 +165,9 @@ export class App implements OnInit {
   protected async shareNotice(item: FeedItem): Promise<void> {
     try {
       await navigator.clipboard.writeText(`${item.title}\n${item.body}`);
-      this.noticeMessage.set('Notice copied to clipboard.');
+      this.noticeMessage.set('Announcement copied to clipboard.');
     } catch {
-      this.noticeMessage.set('Could not copy the notice. Please check browser clipboard permissions.');
+      this.noticeMessage.set('Could not copy the announcement. Please check browser clipboard permissions.');
     }
   }
 
@@ -189,11 +185,6 @@ export class App implements OnInit {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  protected selectPortal(value: 'Student' | 'Staff'): void {
-    this.portal.set(value);
-    if (this.view() === 'register') this.open('login');
-  }
-
   protected returnToAccount(): void {
     if (this.account()?.role === 'STUDENT') { this.openFeed(); return; }
     if (this.account()) {
@@ -206,10 +197,8 @@ export class App implements OnInit {
     this.account.set(account);
     this.loginModel.password = '';
     if (account.role === 'STUDENT') {
-      this.portal.set('Student');
       this.fetchProfile();
     } else {
-      this.portal.set('Staff');
       this.view.set('staff');
       this.busy.set(false);
       this.clearFeedback();

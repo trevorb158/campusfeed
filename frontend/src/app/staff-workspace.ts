@@ -1,6 +1,7 @@
 import { API } from './api-path';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject, input, output, signal } from '@angular/core';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { NoticePhoto } from './notice-photo';
 import { AiEvaluation } from './ai-evaluation';
 import { FormsModule } from '@angular/forms';
@@ -29,7 +30,7 @@ interface NoticeForm {
 
 @Component({
   selector: 'app-staff-workspace',
-  imports: [FormsModule, NoticePhoto, AiEvaluation],
+  imports: [FormsModule, DatePipe, TitleCasePipe, NoticePhoto, AiEvaluation],
   templateUrl: './staff-workspace.html',
   styleUrl: './staff-workspace.css',
 })
@@ -40,7 +41,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   readonly departments = input.required<Department[]>();
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
-  protected readonly evaluationOpen = signal(false);
+  protected readonly page = signal<'new' | 'notices' | 'evaluation'>('new');
   protected readonly automatic = signal(true);
   protected readonly reviewRequired = signal(false);
   protected readonly reviewed = signal(false);
@@ -62,7 +63,21 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   protected readonly pending = signal<{ id: number; action: 'publish' | 'archive' } | null>(null);
   protected form: NoticeForm = this.emptyForm();
 
-  ngOnInit(): void { this.reset(); this.reload(); }
+  ngOnInit(): void { this.reset(); this.readRoute(); this.reload(); }
+
+  @HostListener('window:hashchange')
+  protected readRoute(): void {
+    const route = window.location.hash;
+    if (route === '#/staff/notices') this.page.set('notices');
+    else if (route === '#/staff/evaluation') this.page.set('evaluation');
+    else this.page.set('new');
+  }
+
+  protected navigate(page: 'new' | 'notices' | 'evaluation'): void {
+    this.page.set(page);
+    window.location.hash = '/staff/' + page;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 
   protected reload(): void {
     this.loading.set(true);
@@ -177,6 +192,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   }
 
   protected edit(notice: Notice): void {
+    this.navigate('new');
     if (this.photoInput) this.photoInput.nativeElement.value = '';
     this.clearSuggestions();
     this.clearPhotoSelection();
@@ -193,7 +209,6 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.error.set('');
     this.message.set('Editing draft. Save your changes before publishing.');
     this.pending.set(null);
-    document.getElementById('notice-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected validAudience(): boolean {
@@ -247,6 +262,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
         this.reset();
         this.message.set('Notice published to ' + this.audienceText(notice) + '.');
         this.reload();
+        this.navigate('notices');
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
@@ -268,6 +284,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.reset();
     this.message.set('Draft saved. Review it below before publishing.');
     this.reload();
+    this.navigate('notices');
   }
 
   private reloadNoticesAfterPhotoError(): void {

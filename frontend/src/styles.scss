@@ -1,0 +1,70 @@
+@use './app/app.css';
+
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --page: #f5f5f0;
+  --surface: #fff;
+  --surface-alt: #e9efea;
+  --text: #20332f;
+  --muted: #52635e;
+  --border: #d2dcd4;
+  --accent: #0f3d3a;
+  --accent-hover: #18534d;
+  --accent-soft: #e1ede6;
+  --danger: #6c151e;
+  --cream: #f5dabf;
+  --deep: #e9efea;
+  --edge: #d2dcd4;
+  --glass: #fff;
+  --sans: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --radius: 6px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--page); color: var(--text); font: 400 16px/1.5 var(--sans); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { font-family: var(--sans); line-height: 1.25; font-weight: 700; }
+h1 { font-size: 24px; }
+h2 { font-size: 20px; }
+h3 { font-size: 17px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+input, select, textarea {
+  min-width: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  -webkit-box-shadow: 0 0 0 100px var(--surface) inset;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

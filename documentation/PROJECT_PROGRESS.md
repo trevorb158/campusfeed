@@ -1,5 +1,16 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Announcement workspace redesign
+
+- Replaced decorative gradients, serif headings and repeated labels with flat surfaces, a locally bundled Noto Sans font and a green action colour. Shared colour, spacing and type tokens live in `frontend/src/styles.scss`.
+- Removed the fixed Campus and Portal selectors from sign-in. The authenticated account determines the workspace. The login preview contains clearly labelled sample announcements.
+- Added the Recent feed tab for announcements published in the last seven days. The feed uses a single column, compact thumbnails and a detail dialog that opens the full image.
+- Simplified the directory and split staff composition and announcement management into separate hash routes. The management table includes title, audience, status, expiry and actions.
+- Added an optional issuing-office name to staff accounts with Flyway V7. The feed uses that name, then the staff department, then College administration. The local seed script assigns Registrar to the super-admin demonstration account and College services to the unit-admin demonstration account.
+- Verified the production frontend build, isolated automatic publishing, office labels and browser navigation through sign-in, Recent, the detail dialog and staff views. Physical phone access and autofill appearance on every browser still need local checks.
+
+Restart the backend to apply V7, then run `./scripts/seed-demo-accounts.sh` if you want office labels on existing local demo accounts. Restart the frontend with `npm start` from `frontend/`.
+
 ## 16 December · Presentation readiness and device access
 
 - Replaced hard-coded browser API addresses with same-origin requests. The Angular development server proxies the API to Spring Boot, allowing a phone on the same trusted network to reach the backend through the frontend host.

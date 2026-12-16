@@ -5,21 +5,28 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, inject, input, signal 
 @Component({
   selector: 'app-notice-photo',
   template: `
-    @if (url()) { <img [src]="url()" [alt]="alt()"> }
+    @if (url()) {
+      @if (fullSize()) { <a [href]="url()" target="_blank" rel="noopener" aria-label="Open full image in a new tab"><img [src]="url()" [alt]="alt()"></a> }
+      @else { <img [src]="url()" [alt]="alt()" [class.thumbnail]="thumbnail()"> }
+    }
     @else if (failed()) { <p class="photo-error">Photo could not be loaded.</p> }
     @else { <div class="photo-loading" role="status">Loading photo…</div> }
   `,
   styles: [`
     :host { display: block; }
-    img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: var(--deep); border-radius: 12px; }
+    img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 6px; }
+    img.thumbnail { width: 96px; height: 96px; object-fit: cover; }
+    a { display: block; }
     .photo-error, .photo-loading { color: var(--muted); font-size: 13px; }
-    .photo-loading { min-height: 100px; display: grid; place-items: center; background: var(--deep); border-radius: 12px; }
+    .photo-loading { min-height: 96px; display: grid; place-items: center; background: var(--surface-alt); border-radius: 6px; }
   `],
 })
 export class NoticePhoto implements AfterViewInit, OnDestroy {
   readonly postId = input.required<number>();
   readonly alt = input.required<string>();
   readonly staff = input(false);
+  readonly thumbnail = input(false);
+  readonly fullSize = input(false);
   protected readonly url = signal('');
   protected readonly failed = signal(false);
   private readonly http = inject(HttpClient);

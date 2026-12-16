@@ -37,6 +37,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query("""
             select p from Post p
             join fetch p.author author
+            left join fetch author.department
             left join fetch p.targetDepartment
             left join fetch p.targetLevel
             where (:postId is null or p.id = :postId)
