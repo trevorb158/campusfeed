@@ -6,7 +6,10 @@
   <nav class="workspace-nav" aria-label="Staff workspace">
     <button type="button" [class.selected]="page() === 'new'" (click)="navigate('new')">New announcement</button>
     <button type="button" [class.selected]="page() === 'notices'" (click)="navigate('notices')">My announcements</button>
-    <button type="button" [class.selected]="page() === 'evaluation'" (click)="navigate('evaluation')">AI evaluation</button>
+    @if (account().canManageAccounts) {
+      <button type="button" [class.selected]="page() === 'evaluation'" (click)="navigate('evaluation')">AI evaluation</button>
+      <button type="button" [class.selected]="page() === 'accounts'" (click)="navigate('accounts')">Account management</button>
+    }
     @if (account().role === 'DEPT_ADMIN') {
       <button type="button" [class.selected]="page() === 'students'" (click)="navigate('students')">Department students</button>
     }
@@ -17,7 +20,9 @@
   <main>
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
     @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
-    @if (page() === 'passwords') {
+    @if (page() === 'accounts') {
+      <app-account-management [departments]="departments()" [levels]="levels()" />
+    } @else if (page() === 'passwords') {
       <app-password-resets />
     } @else if (page() === 'evaluation') {
       <app-ai-evaluation />

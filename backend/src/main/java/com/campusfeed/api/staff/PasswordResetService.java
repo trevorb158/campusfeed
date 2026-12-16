@@ -63,7 +63,7 @@ public class PasswordResetService {
         UserAccount target = users.lockForPasswordReset(targetId)
                 .filter(UserAccount::isEnabled)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
-        if (actorId.equals(targetId) || target.canResetPasswords()) {
+        if (actorId.equals(targetId) || target.canResetPasswords() || target.canManageAccounts()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ICT recovery accounts require administrator assistance");
         }
         target.resetPassword(passwords.encode(password));

@@ -6,9 +6,10 @@ import { NoticePhoto } from './notice-photo';
 import { AiEvaluation } from './ai-evaluation';
 import { HodStudents } from './hod-students';
 import { PasswordResets } from './password-resets';
+import { AccountManagement } from './account-management';
 import { FormsModule } from '@angular/forms';
 
-interface StaffAccount { fullName: string; role: string; departmentId: number | null; departmentName: string | null; canResetPasswords: boolean; }
+interface StaffAccount { fullName: string; role: string; departmentId: number | null; departmentName: string | null; canResetPasswords: boolean; canManageAccounts: boolean; }
 interface Department { id: number; code: string; name: string; }
 interface Level { code: string; displayName: string; category: string; }
 interface Notice {
@@ -32,7 +33,7 @@ interface NoticeForm {
 
 @Component({
   selector: 'app-staff-workspace',
-  imports: [FormsModule, DatePipe, TitleCasePipe, NoticePhoto, AiEvaluation, HodStudents, PasswordResets],
+  imports: [FormsModule, DatePipe, TitleCasePipe, NoticePhoto, AiEvaluation, HodStudents, PasswordResets, AccountManagement],
   templateUrl: './staff-workspace.html',
   styleUrl: './staff-workspace.css',
 })
@@ -43,7 +44,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   readonly departments = input.required<Department[]>();
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
-  protected readonly page = signal<'new' | 'notices' | 'evaluation' | 'students' | 'passwords'>('new');
+  protected readonly page = signal<'new' | 'notices' | 'evaluation' | 'students' | 'passwords' | 'accounts'>('new');
   protected readonly automatic = signal(true);
   protected readonly reviewRequired = signal(false);
   protected readonly reviewed = signal(false);
@@ -71,13 +72,14 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   protected readRoute(): void {
     const route = window.location.hash;
     if (route === '#/staff/notices') this.page.set('notices');
-    else if (route === '#/staff/evaluation') this.page.set('evaluation');
+    else if (route === '#/staff/evaluation' && this.account().canManageAccounts) this.page.set('evaluation');
+    else if (route === '#/staff/accounts' && this.account().canManageAccounts) this.page.set('accounts');
     else if (route === '#/staff/students' && this.account().role === 'DEPT_ADMIN') this.page.set('students');
     else if (route === '#/staff/passwords' && this.account().canResetPasswords) this.page.set('passwords');
     else this.page.set('new');
   }
 
-  protected navigate(page: 'new' | 'notices' | 'evaluation' | 'students' | 'passwords'): void {
+  protected navigate(page: 'new' | 'notices' | 'evaluation' | 'students' | 'passwords' | 'accounts'): void {
     this.page.set(page);
     window.location.hash = '/staff/' + page;
     window.scrollTo({ top: 0, behavior: 'instant' });

@@ -1,0 +1,16 @@
+.management { max-width: 960px; padding: 24px 0; }
+header, .account-row, .actions, .search { display: flex; align-items: center; gap: 12px; }
+header, .account-row { justify-content: space-between; }
+h2, h3, p { margin: 0; }
+header { margin-bottom: 20px; }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+.check { display: flex; align-items: center; }
+.check input { width: auto; }
+.actions { flex-wrap: wrap; margin-top: 16px; grid-column: 1 / -1; }
+.search { align-items: end; margin-bottom: 16px; }
+.search label { flex: 1; }
+.account-row { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.account-row p, .account-row small { color: var(--muted); }
+.account-row > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .details { grid-template-columns: 1fr; } .search { align-items: stretch; flex-direction: column; } }

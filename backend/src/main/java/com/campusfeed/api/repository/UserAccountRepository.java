@@ -26,10 +26,18 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     Optional<UserAccount> lockForPasswordReset(@Param("id") Long id);
 
     @Query("""
-            select u from UserAccount u where u.enabled = true and u.canResetPasswords = false
+            select u from UserAccount u where u.enabled = true and u.canResetPasswords = false and u.canManageAccounts = false
             and (locate(lower(:query), lower(coalesce(u.registrationNumber, ''))) > 0
               or locate(lower(:query), lower(coalesce(u.username, ''))) > 0
               or locate(lower(:query), lower(u.fullName)) > 0)
             """)
     Page<UserAccount> searchPasswordResetAccounts(@Param("query") String query, Pageable pageable);
+
+    @Query("""
+            select u from UserAccount u where
+            locate(lower(:query), lower(u.fullName)) > 0
+            or locate(lower(:query), lower(coalesce(u.username, ''))) > 0
+            or locate(lower(:query), lower(coalesce(u.registrationNumber, ''))) > 0
+            """)
+    Page<UserAccount> searchManagedAccounts(@Param("query") String query, Pageable pageable);
 }

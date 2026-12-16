@@ -85,8 +85,8 @@ public class EvaluationService {
     public Summary forStaff(Long accountId) {
         var account = users.findByIdAndEnabledTrue(accountId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account unavailable"));
-        if (!Set.of(AccountRole.SUPER_ADMIN, AccountRole.DEPT_ADMIN, AccountRole.UNIT_ADMIN).contains(account.getRole())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Staff access required");
+        if (account.getRole() != AccountRole.UNIT_ADMIN || !account.canManageAccounts()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "ICT Unit access required");
         }
         return summary;
     }

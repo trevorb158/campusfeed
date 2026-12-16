@@ -81,5 +81,5 @@ WHERE username IN ('ICTHOD', 'EEHOD', 'BUSHOD', 'MECHHOD', 'CIVILHOD',
                    'LoanOfficer', 'Admission', 'ICTUnit', 'Dean', 'registrar')
 ORDER BY role, username;
 
-UPDATE users SET can_reset_passwords = TRUE
+UPDATE users SET can_reset_passwords = TRUE, can_manage_accounts = TRUE
 WHERE username = 'ICTUnit' AND email = 'ict.unit@campusfeed.test' AND role = 'UNIT_ADMIN';

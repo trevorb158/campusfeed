@@ -1,5 +1,11 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · ICT account management and evaluation access
+
+- Restricted AI evaluation in the interface and API to ICT Unit accounts with the account-management permission.
+- Added ICT account creation and editing for students and staff, including department assignment and enabled status. Existing roles cannot be changed. Protected ICT accounts cannot be edited through this screen.
+- Flyway V10 grants the permission to the seeded ICT Unit account. Account edits invalidate existing sessions. Password changes remain in the password-reset workspace.
+
 ## 16 December · ICT Unit password resets
 
 - Added a password reset workspace for accounts explicitly granted ICT reset permission. The ICT Unit can search students and staff, verify the selected account and set a new password.

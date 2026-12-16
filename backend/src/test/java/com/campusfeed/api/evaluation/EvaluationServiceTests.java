@@ -23,9 +23,10 @@ class EvaluationServiceTests {
     private final EvaluationService service = new EvaluationService(users, JsonMapper.builder().build(), "");
 
     @Test
-    void enabledStaffCanReadAggregateResults() {
+    void ictUnitCanReadAggregateResults() {
         UserAccount account = mock(UserAccount.class);
-        when(account.getRole()).thenReturn(AccountRole.DEPT_ADMIN);
+        when(account.getRole()).thenReturn(AccountRole.UNIT_ADMIN);
+        when(account.canManageAccounts()).thenReturn(true);
         when(users.findByIdAndEnabledTrue(1L)).thenReturn(Optional.of(account));
 
         var summary = service.forStaff(1L);
@@ -46,6 +47,15 @@ class EvaluationServiceTests {
     }
 
     @Test
+    void otherStaffCannotReadResults() {
+        var account = mock(UserAccount.class);
+        when(account.getRole()).thenReturn(AccountRole.UNIT_ADMIN);
+        when(users.findByIdAndEnabledTrue(4L)).thenReturn(Optional.of(account));
+        assertThatThrownBy(() -> service.forStaff(4L)).isInstanceOfSatisfying(ResponseStatusException.class,
+                ex -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+    }
+
+    @Test
     void optionalReviewedReportIsValidated(@TempDir Path directory) throws Exception {
         var mapper = JsonMapper.builder().build();
         var counts = new EvaluationService.FieldCounts(0, 0, 0, 0, 0, 0);
@@ -56,7 +66,8 @@ class EvaluationServiceTests {
         Path file = directory.resolve("summary.json");
         Files.writeString(file, mapper.writeValueAsString(report));
         var account = mock(UserAccount.class);
-        when(account.getRole()).thenReturn(AccountRole.SUPER_ADMIN);
+        when(account.getRole()).thenReturn(AccountRole.UNIT_ADMIN);
+        when(account.canManageAccounts()).thenReturn(true);
         when(users.findByIdAndEnabledTrue(1L)).thenReturn(Optional.of(account));
         var loaded = new EvaluationService(users, mapper, file.toString()).forStaff(1L);
         assertThat(loaded.reviewed().notices()).isEqualTo(1);

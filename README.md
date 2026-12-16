@@ -97,6 +97,12 @@ Sign in as `ICTUnit` and open **Password resets**. Search by admission number, u
 
 Flyway V9 grants reset permission to the existing seeded ICT Unit account. On a fresh database, run the local seed after starting the backend. For production, grant `can_reset_passwords` only to a verified `UNIT_ADMIN` account through an authorized database administrator. The shared demo password is unsuitable for production.
 
+### ICT Unit account management
+
+The ICT Unit account can access **AI evaluation** and **Account management**. Other staff cannot access these screens or their APIs. ICT can create student and staff accounts, edit their details, move accounts between departments, and enable or disable accounts. Existing roles are fixed. Protected ICT accounts require administrator assistance. Editing an account ends its existing sessions.
+
+Flyway V10 grants `can_manage_accounts` to the existing seeded ICT Unit account. The seed grants it on fresh local databases. An authorized database administrator can grant this flag to verified `UNIT_ADMIN` accounts in production.
+
 ### Run neural audience suggestions
 
 Start the local Python service in a separate terminal before using the staff workspace.

@@ -1,0 +1,49 @@
+<section class="management">
+  <header><h2>Account management</h2>@if (!showForm()) { <button class="primary-button" type="button" (click)="create()">Create account</button> }</header>
+  @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+  @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
+  @if (showForm()) {
+    <h3>{{ editing() === null ? 'Create account' : 'Edit account' }}</h3>
+    <form class="details" (ngSubmit)="save()" #accountForm="ngForm">
+      <label>Account role<select name="role" [(ngModel)]="form.role" [disabled]="editing() !== null">
+        <option value="STUDENT">Student</option><option value="DEPT_ADMIN">Department HOD</option>
+        <option value="UNIT_ADMIN">Unit admin</option><option value="SUPER_ADMIN">Super admin</option>
+      </select></label>
+      <label>Full name<input name="fullName" [(ngModel)]="form.fullName" maxlength="120" required></label>
+      <label>Email address (optional)<input type="email" name="email" [(ngModel)]="form.email" maxlength="254"></label>
+      @if (form.role === 'STUDENT') {
+        <label>Admission number<input name="registrationNumber" [(ngModel)]="form.registrationNumber" maxlength="40" required></label>
+      } @else {
+        <label>Staff username<input name="username" [(ngModel)]="form.username" maxlength="80" required></label>
+        <label>Issuing office (optional)<input name="officeName" [(ngModel)]="form.officeName" maxlength="120"></label>
+      }
+      <label>Department<select name="departmentId" [(ngModel)]="form.departmentId" [required]="form.role === 'STUDENT' || form.role === 'DEPT_ADMIN'">
+        <option [ngValue]="null">No department</option>
+        @for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }}</option> }
+      </select></label>
+      @if (form.role === 'STUDENT') {
+        <label>Study level<select name="levelCode" [(ngModel)]="form.levelCode" required><option value="" disabled>Choose level</option>
+          @for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }
+        </select></label>
+        <label>Gender<select name="gender" [(ngModel)]="form.gender" required><option value="" disabled>Choose gender</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select></label>
+        <label>Residence<select name="residence" [(ngModel)]="form.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
+        <label>Funding<select name="loanStatus" [(ngModel)]="form.loanStatus" required><option value="" disabled>Choose funding</option>
+          <option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
+      }
+      @if (editing() === null) { <label>Initial password<input type="password" name="initialPassword" autocomplete="new-password" [(ngModel)]="form.initialPassword" minlength="8" maxlength="72" required></label> }
+      <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="form.enabled"> Account enabled</label>
+      <div class="actions"><button class="primary-button" [disabled]="busy() || accountForm.invalid">Save account</button>
+        <button class="secondary-button" type="button" [disabled]="busy()" (click)="cancel()">Cancel</button></div>
+    </form>
+  } @else {
+    <form class="search" (ngSubmit)="search()"><label>Search accounts<input name="query" [(ngModel)]="query" maxlength="100" placeholder="Name, username or admission number"></label>
+      <button class="secondary-button" [disabled]="busy()">Search</button></form>
+    @if (busy()) { <p role="status">Loading accounts…</p> }
+    @for (account of accounts(); track account.id) {
+      <article class="account-row"><div><strong>{{ account.fullName }}</strong><p>{{ account.registrationNumber || account.username }} · {{ account.role }} · {{ account.enabled ? 'Enabled' : 'Disabled' }}</p></div>
+        @if (account.protectedAccount) { <small>Protected</small> } @else { <button class="secondary-button" type="button" (click)="edit(account)">Edit</button> }</article>
+    } @empty { @if (!busy()) { <p>No accounts found.</p> } }
+    @if (totalPages() > 1) { <div class="actions"><button class="secondary-button" [disabled]="busy() || page() === 0" (click)="load(page() - 1)">Previous</button>
+      <span>Page {{ page() + 1 }} of {{ totalPages() }}</span><button class="secondary-button" [disabled]="busy() || page() + 1 >= totalPages()" (click)="load(page() + 1)">Next</button></div> }
+  }
+</section>

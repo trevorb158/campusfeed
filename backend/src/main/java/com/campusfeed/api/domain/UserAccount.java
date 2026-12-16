@@ -41,6 +41,9 @@ public class UserAccount {
     @Column(name = "can_reset_passwords", nullable = false)
     private boolean canResetPasswords;
 
+    @Column(name = "can_manage_accounts", nullable = false)
+    private boolean canManageAccounts;
+
     @Column(name = "credential_version", nullable = false)
     private long credentialVersion;
 
@@ -130,6 +133,28 @@ public class UserAccount {
     public String getUsername() { return username; }
     public boolean isProfileReviewed() { return profileReviewed; }
     public boolean canResetPasswords() { return canResetPasswords; }
+    public boolean canManageAccounts() { return canManageAccounts; }
+    public static UserAccount registerStaff(String email, String username, String passwordHash, String fullName,
+                                            String officeName, AccountRole role, Department department) {
+        if (role == AccountRole.STUDENT) throw new IllegalArgumentException("Staff role required");
+        UserAccount account = new UserAccount();
+        account.passwordHash = passwordHash;
+        account.role = role;
+        account.updateStaff(email, username, fullName, officeName, department, true);
+        return account;
+    }
+    public void updateStaff(String email, String username, String fullName, String officeName,
+                            Department department, boolean enabled) {
+        if (role == AccountRole.STUDENT) throw new IllegalStateException("Staff account required");
+        this.email = email;
+        this.username = username;
+        this.fullName = fullName;
+        this.officeName = officeName;
+        this.department = department;
+        this.enabled = enabled;
+    }
+    public void setAccountEnabled(boolean enabled) { this.enabled = enabled; }
+    public void invalidateSessions() { this.credentialVersion++; }
     public long getCredentialVersion() { return credentialVersion; }
     public void resetPassword(String encodedPassword) {
         this.passwordHash = encodedPassword;
