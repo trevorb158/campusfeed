@@ -1,5 +1,12 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Fluid dashboard layouts
+
+- Removed fixed maximum widths from the student dashboard, staff workspace and AI evaluation screen. Their grids now use the available viewport width with responsive gutters.
+- Student notices use two columns when the feed itself is at least 1,100 pixels wide. Smaller layouts retain one column. The campus context panel moves below the feed on tablets.
+- AI evaluation places the comparison and field results side by side on desktops and stacks them on smaller screens.
+- Checked 375, 768, 1,050, 1,440, 1,920 and 2,560 pixel widths in a temporary browser session. The dashboard layouts had no page-level horizontal overflow at those widths. The Angular production build passed.
+
 ## 16 December · Automatic audience publishing
 
 - New notices default to automatic audience selection. Staff write the notice and select **Publish notice**. The backend saves a draft, asks the neural service to route it and publishes the resolved restrictions.

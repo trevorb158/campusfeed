@@ -124,7 +124,7 @@ input::placeholder { color: rgba(245,218,191,.53); }
 .field-hint, .privacy-note { color: var(--muted); font-size: 12px; font-weight: 400; }
 .privacy-note { margin: 0; }
 
-.dashboard { display: grid; grid-template-columns: 235px minmax(0, 660px) minmax(205px, 260px); justify-content: center; align-items: start; gap: clamp(18px, 2vw, 30px); min-height: 100vh; padding: 24px clamp(16px, 3vw, 48px) 48px; }
+.dashboard { display: grid; grid-template-columns: clamp(190px, 15vw, 250px) minmax(0, 1fr) clamp(210px, 18vw, 320px); align-items: start; gap: clamp(18px, 2vw, 36px); min-height: 100vh; padding: 24px clamp(16px, 2.6vw, 72px) 48px; }
 .side-nav { position: sticky; top: 24px; display: flex; flex-direction: column; min-height: calc(100vh - 48px); padding: 18px 13px; border: 1px solid var(--edge); border-radius: 20px; background: rgba(0,0,0,.12); backdrop-filter: blur(16px); }
 .side-nav .brand { font-size: 18px; gap: 8px; }
 .side-nav .brand-mark { width: 38px; height: 38px; }
@@ -141,6 +141,13 @@ input::placeholder { color: rgba(245,218,191,.53); }
 .side-account small, .feed-card-header small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
 .side-account button { border: 0; background: transparent; color: #ffc18d; font-size: 12px; padding: 6px; }
 .feed-column, .context-panel { min-width: 0; }
+.feed-column { container-type: inline-size; }
+.feed-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.4vw, 24px); margin: 10px 0 20px; }
+.feed-list .feed-card { margin: 0; min-width: 0; }
+.feed-list .feed-empty { grid-column: 1 / -1; }
+@container (min-width: 1100px) {
+  .feed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .feed-heading { padding: 10px 2px 13px; }
 .feed-heading h1 { margin: 0; font-size: clamp(32px, 3vw, 44px); letter-spacing: -.04em; }
 .feed-heading > p:last-child { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
@@ -155,7 +162,7 @@ input::placeholder { color: rgba(245,218,191,.53); }
 .feed-card-header .audience-pill { margin-left: auto; }
 .feed-card .eyebrow { color: #ffc18d; margin-bottom: 5px; }
 .feed-card h2 { margin: 0 0 8px; font-size: clamp(23px, 2.5vw, 32px); line-height: 1.2; }
-.feed-body { margin: 0; white-space: pre-wrap; color: var(--muted); font-size: 15px; }
+.feed-body { max-width: 85ch; margin: 0; white-space: pre-wrap; color: var(--muted); font-size: 15px; }
 .expiry { color: var(--muted); font-size: 12px; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--edge); }
 .card-actions button { padding: 7px 9px; font-size: 13px; }
@@ -207,8 +214,8 @@ input::placeholder { color: rgba(245,218,191,.53); }
   .account-section .account-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .account-section .account-form > .privacy-note, .account-section .account-form > .full-button { grid-column: 1 / -1; }
 }
-@media (max-width: 1100px) {
-  .dashboard { grid-template-columns: 205px minmax(0, 660px); }
+@media (max-width: 1050px) {
+  .dashboard { grid-template-columns: clamp(170px, 21vw, 205px) minmax(0, 1fr); }
   .context-panel { grid-column: 2; position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {

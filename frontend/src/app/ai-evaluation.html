@@ -22,6 +22,7 @@
 
     @if (result('legacy'); as previous) {
       @if (result('audience'); as current) {
+        <div class="results-grid">
         <section class="section" aria-labelledby="comparison-title">
           <h2 id="comparison-title">Model comparison</h2>
           <table>
@@ -53,6 +54,7 @@
             }
           </div>
         </section>
+        </div>
       }
     }
     <aside class="section explanation">

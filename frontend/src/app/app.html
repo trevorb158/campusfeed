@@ -99,6 +99,7 @@
       @if (noticeMessage()) { <p class="form-alert" role="status">{{ noticeMessage() }}</p> }
       @if (feedError()) { <div class="feed-empty" role="alert">{{ feedError() }} <button type="button" (click)="loadFeed()">Retry</button></div> }
       @if (feedLoading() && !feedItems().length) { <div class="feed-empty" role="status">Loading your notices…</div> }
+      <div class="feed-list">
       @for (item of filteredItems(); track item.id) {
         <article class="feed-card">
           <header class="feed-card-header"><span class="avatar">{{ initials(item.publisher) }}</span><div><strong>{{ item.publisher }}</strong><small>{{ formatDate(item.publishedAt) }}</small></div><span class="audience-pill">{{ item.audience }}</span></header>
@@ -111,6 +112,7 @@
       } @empty {
         @if (!feedLoading() && !feedError()) { <div class="feed-empty"><svg class="icon"><use href="#i-news"/></svg><h2>No notices to show</h2><p>{{ filter() === 'SAVED' ? 'Save a notice from your feed to find it here.' : 'There are no matching notices in the loaded feed yet.' }}</p></div> }
       }
+      </div>
       @if (feedHasNext()) { <button class="load-more" type="button" [disabled]="feedLoading()" (click)="loadFeed(true)">{{ feedLoading() ? 'Loading…' : 'Load more notices' }}</button> }
       <button class="refresh-feed" type="button" [disabled]="feedLoading()" (click)="loadFeed()">Refresh feed</button>
     </main>
