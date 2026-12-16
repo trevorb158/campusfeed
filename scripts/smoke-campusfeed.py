@@ -9,7 +9,8 @@ import urllib.request
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--api", default="http://localhost:4200/api")
+    parser.add_argument("--api", default="http://127.0.0.1:8080/api",
+                        help="API base URL; use http://localhost:4200/api to check the frontend proxy")
     parser.add_argument("--ml", default="http://127.0.0.1:8090")
     parser.add_argument("--local-demo", action="store_true",
                         help="Check seeded local accounts using the shared demo password")
@@ -23,8 +24,16 @@ def main():
             headers["Authorization"] = "Bearer " + token
         req = urllib.request.Request(url, data=json.dumps(payload).encode() if payload is not None else None,
                                      headers=headers)
-        with urllib.request.urlopen(req, timeout=15) as response:
-            return json.load(response)
+        try:
+            with urllib.request.urlopen(req, timeout=15) as response:
+                if response.headers.get_content_type() != "application/json":
+                    raise ValueError("Expected JSON from " + url +
+                                     ". If this is the frontend, restart it with npm start to enable the API proxy.")
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            raise ValueError(f"{url} returned HTTP {error.code} {error.reason}") from error
+        except urllib.error.URLError as error:
+            raise ValueError(f"Cannot reach {url}: {error.reason}") from error
 
     try:
         api = args.api.rstrip("/")

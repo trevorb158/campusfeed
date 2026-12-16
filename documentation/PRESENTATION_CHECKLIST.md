@@ -49,6 +49,14 @@ cd frontend && npm run build
 ```
 
 The smoke check reads data and signs in with local demo accounts. It does not publish notices.
+By default it checks the backend on port 8080 directly. To check the frontend proxy too, run
+
+```bash
+python3 scripts/smoke-campusfeed.py --api http://localhost:4200/api --local-demo
+```
+
+If the proxy returns 404, stop the old frontend server with Ctrl+C and restart it using
+`npm start` from `frontend/`. The current start command loads the API proxy.
 
 For backend tests, use a disposable MySQL container. This subshell removes its own container when finished.
 
