@@ -1,5 +1,11 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Additional staff accounts
+
+- Extended the local seed to cover HODs for all five departments and the Loan Officer, Admission and ICT Unit offices. The office accounts use the existing unit-admin role.
+- Clarified that sign-in accepts usernames or admission numbers without email. If an older screen still requests email, restart both frontend and backend after pulling the latest changes.
+- Run `./scripts/seed-demo-accounts.sh` after the backend has applied migrations. All local seed accounts use `password`.
+
 ## 16 December · Admission numbers and HOD-managed profiles
 
 - Students sign in using admission numbers; staff use usernames. Local examples are `CF-ICT-L4-H`, `ICTHOD`, `Dean` and `registrar`. Email sign-in remains available for existing accounts.

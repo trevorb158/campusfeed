@@ -77,10 +77,19 @@ The script creates nine local demo accounts. Every seeded account uses `password
 | `CF-ICT-L71` | ICT, degree, outside hostel |
 | `CF-EE-VETA` | Electrical Engineering, VETA, hostel |
 | `ICTHOD` | Department admin, ICT |
+| `EEHOD` | Department admin, Electrical Engineering |
+| `BUSHOD` | Department admin, Business and Accounting |
+| `MECHHOD` | Department admin, Mechanical Engineering |
+| `CIVILHOD` | Department admin, Civil and Building Engineering |
+| `LoanOfficer` | Loan Office, unit admin |
+| `Admission` | Admission Office, unit admin |
+| `ICTUnit` | ICT Unit, unit admin |
 | `Dean` | Unit admin |
 | `registrar` | Super admin |
 
 Sign in with the identifier and password. Staff can save drafts, publish and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
+
+The three office accounts use the existing unit-admin permissions, including college-wide publishing. HODs can manage students only within their assigned department. If sign-in still asks for an email, stop the old frontend and backend, pull the latest changes, and restart both. The current sign-in form accepts a username or admission number.
 
 ### Run neural audience suggestions
 

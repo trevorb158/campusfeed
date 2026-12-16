@@ -30,7 +30,7 @@
       </section>
       <section class="auth-card">
         <h2>Sign in</h2>
-        <p class="card-subtitle">Use your admission number or staff username to continue.</p>
+        <p class="card-subtitle">Use your admission number or staff username and password. No email is required.</p>
         @if (formError()) { <div class="form-alert" role="alert">{{ formError() }}</div> }
         <form class="account-form login-form" (ngSubmit)="signIn()">
           <label>Admission number or staff username <span class="input-wrap"><svg class="icon"><use href="#i-user"/></svg><input type="text" name="identifier" [(ngModel)]="loginModel.identifier" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ICTHOD or admission number" required></span></label>

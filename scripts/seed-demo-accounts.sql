@@ -57,3 +57,26 @@ UPDATE users SET office_name = 'College services' WHERE email = 'unit.staff@camp
 UPDATE users SET username = 'ICTHOD' WHERE email = 'ict.staff@campusfeed.test' AND username IS NULL;
 UPDATE users SET username = 'Dean' WHERE email = 'unit.staff@campusfeed.test' AND username IS NULL;
 UPDATE users SET username = 'registrar' WHERE email = 'super.admin@campusfeed.test' AND username IS NULL;
+
+-- Department HODs and college offices. These local accounts share the demo password above.
+INSERT INTO users (email, username, password_hash, full_name, office_name, role, department_id, enabled)
+SELECT seed.email, seed.username, '{bcrypt}$2a$10$XZghG.hFOkKtVrwvKfjUwOAB8Q1J6AYGRt6Z38TJWfwvru2te3/pm',
+       seed.full_name, seed.office_name, seed.role, d.id, TRUE
+FROM (
+    SELECT 'ee.hod@campusfeed.test' AS email, 'EEHOD' AS username, 'Electrical Engineering HOD' AS full_name,
+           'Electrical Engineering Department' AS office_name, 'DEPT_ADMIN' AS role, 'EE' AS department_code
+    UNION ALL SELECT 'business.hod@campusfeed.test', 'BUSHOD', 'Business and Accounting HOD', 'Business and Accounting Department', 'DEPT_ADMIN', 'BUS'
+    UNION ALL SELECT 'mech.hod@campusfeed.test', 'MECHHOD', 'Mechanical Engineering HOD', 'Mechanical Engineering Department', 'DEPT_ADMIN', 'MECH'
+    UNION ALL SELECT 'civil.hod@campusfeed.test', 'CIVILHOD', 'Civil and Building Engineering HOD', 'Civil and Building Engineering Department', 'DEPT_ADMIN', 'CIVIL'
+    UNION ALL SELECT 'loan.officer@campusfeed.test', 'LoanOfficer', 'Loan Officer', 'Loan Office', 'UNIT_ADMIN', NULL
+    UNION ALL SELECT 'admission@campusfeed.test', 'Admission', 'Admission Office', 'Admission Office', 'UNIT_ADMIN', NULL
+    UNION ALL SELECT 'ict.unit@campusfeed.test', 'ICTUnit', 'ICT Unit', 'ICT Unit', 'UNIT_ADMIN', NULL
+) AS seed
+LEFT JOIN departments d ON d.code = seed.department_code
+WHERE seed.department_code IS NULL OR d.id IS NOT NULL
+ON DUPLICATE KEY UPDATE id = users.id;
+
+SELECT username, full_name, role, department_id, enabled FROM users
+WHERE username IN ('ICTHOD', 'EEHOD', 'BUSHOD', 'MECHHOD', 'CIVILHOD',
+                   'LoanOfficer', 'Admission', 'ICTUnit', 'Dean', 'registrar')
+ORDER BY role, username;
