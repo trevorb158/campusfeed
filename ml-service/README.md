@@ -59,3 +59,5 @@ The script evaluates only development, demo and legacy sets and exports aggregat
 - [StatQuest video index](https://statquest.org/video_index) includes backpropagation and cross-entropy lessons.
 
 Practice following one notice through mention detection, neural scoring, staff review and backend eligibility checks.
+
+For independent evaluation of approved real notices, see [the reviewed evaluation guide](../documentation/REVIEWED_EVALUATION.md).

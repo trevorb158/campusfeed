@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "attestations": {
+    "permissionToUse": false,
+    "deidentified": false,
+    "labelsReviewed": false
+  },
+  "notices": [
+    {
+      "title": "Example hostel briefing",
+      "body": "Students staying in college hostels should attend the briefing.",
+      "audience": {
+        "department": null,
+        "studyTarget": null,
+        "residence": "HOSTEL",
+        "loanStatus": null,
+        "gender": null
+      }
+    },
+    {
+      "title": "Example college assembly",
+      "body": "All students are invited to the assembly.",
+      "audience": {
+        "department": null,
+        "studyTarget": null,
+        "residence": null,
+        "loanStatus": null,
+        "gender": null
+      }
+    }
+  ]
+}

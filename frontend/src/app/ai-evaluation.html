@@ -16,13 +16,15 @@
     <label class="dataset">Evaluation set
       <select [value]="dataset()" (change)="selectDataset($event)">
         @for (item of datasets; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+        @if (data.reviewed) { <option value="reviewed">Reviewed notices</option> }
       </select>
     </label>
     <p class="description">{{ description() }}</p>
 
-    @if (result('legacy'); as previous) {
-      @if (result('audience'); as current) {
+    @if (currentResult(); as current) {
         <div class="results-grid">
+        @if (dataset() !== 'reviewed') {
+        @if (result('legacy'); as previous) {
         <section class="section" aria-labelledby="comparison-title">
           <h2 id="comparison-title">Model comparison</h2>
           <table>
@@ -34,11 +36,20 @@
             </tbody>
           </table>
         </section>
+        }
+        } @else if (data.reviewed; as reviewed) {
+          <section class="section" aria-labelledby="routing-title">
+            <h2 id="routing-title">Automatic publishing</h2>
+            <p>{{ reviewed.notices }} notices · {{ reviewed.routing.automatic }} automatic · {{ reviewed.routing.review }} for review</p>
+            <p>{{ reviewed.routing.exact }} exact automatic routes · {{ reviewed.routing.incorrect }} incorrect automatic routes</p>
+            <p class="description">Model fingerprint {{ reviewed.modelFingerprint.slice(0, 12) }} · Version {{ reviewed.modelVersion }}</p>
+          </section>
+        }
 
         <section class="section" aria-labelledby="fields-title">
           <h2 id="fields-title">Current model by audience field</h2>
           <div class="field-list">
-            @for (field of fields; track field.id) {
+            @for (field of displayFields(); track field.id) {
               @if (current.fields[field.id]; as counts) {
                 <article class="field">
                   <h3>{{ field.label }}</h3>
@@ -55,13 +66,16 @@
           </div>
         </section>
         </div>
-      }
     }
     <aside class="section explanation">
       <h2>Reading the results</h2>
       <p>Precision is the share of suggestions that are correct. Recall is the share of intended targets found. An em dash means there were no examples for that measure.</p>
       <p>A wrong suggestion names a different target. An invented suggestion adds a restriction where none was intended. A missed target is left for staff to select manually.</p>
-      <p>These small, hand-written sets do not establish accuracy on real college notices. Staff must review suggestions before publishing.</p>
+      @if (dataset() === 'reviewed') {
+        <p>Results depend on the quality and representativeness of the reviewed labels. Regenerate the report after model changes.</p>
+      } @else {
+        <p>These small, hand-written sets do not establish accuracy on real college notices.</p>
+      }
     </aside>
   }
 </section>

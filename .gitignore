@@ -10,3 +10,6 @@ __pycache__/
 
 # Keep the reserved evaluation set local until the final evaluation.
 ml-service/eval_holdout.json
+
+# Reviewed notices and local evaluation results may contain private information.
+local-evaluation/

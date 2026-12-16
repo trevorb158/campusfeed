@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
-type Dataset = 'dev' | 'demo' | 'legacy';
+type Dataset = 'dev' | 'demo' | 'legacy' | 'reviewed';
 type Engine = 'legacy' | 'audience';
 interface FieldCounts {
   targets: number; suggested: number; correct: number; wrong: number; invented: number; missed: number;
@@ -10,11 +10,16 @@ interface FieldCounts {
 interface EvaluationResult {
   notices: number; exact: number; harmful: number; fields: Record<string, FieldCounts>;
 }
+interface ReviewedResult extends EvaluationResult {
+  schemaVersion: number; modelVersion: number; modelFingerprint: string;
+  routing: { automatic: number; exact: number; incorrect: number; review: number };
+}
 interface EvaluationSummary {
   modelVersion: number;
   training: { notices: number; seed: number; epochs: number };
   fingerprints: Record<string, string>;
   results: Record<string, EvaluationResult>;
+  reviewed?: ReviewedResult | null;
 }
 
 @Component({
@@ -52,14 +57,23 @@ export class AiEvaluation implements OnInit {
 
   protected selectDataset(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    if (value === 'dev' || value === 'demo' || value === 'legacy') this.dataset.set(value);
+    if (value === 'dev' || value === 'demo' || value === 'legacy' || (value === 'reviewed' && this.summary()?.reviewed)) this.dataset.set(value);
   }
 
   protected result(engine: Engine): EvaluationResult | undefined {
     return this.summary()?.results[`${engine}/${this.dataset()}`];
   }
 
+  protected currentResult(): EvaluationResult | undefined {
+    return this.dataset() === 'reviewed' ? this.summary()?.reviewed ?? undefined : this.result('audience');
+  }
+
+  protected displayFields(): { id: string; label: string }[] {
+    return this.dataset() === 'reviewed' ? [...this.fields, { id: 'gender', label: 'Gender' }] : this.fields;
+  }
+
   protected description(): string {
+    if (this.dataset() === 'reviewed') return 'Locally reviewed notices. Results reflect the labels supplied by the reviewer.';
     return this.datasets.find(item => item.id === this.dataset())?.description ?? '';
   }
 

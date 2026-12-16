@@ -1,5 +1,12 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Reviewed notice evaluation
+
+- Added a local evaluator for permissioned, de-identified notices with independently reviewed audience labels. It measures the current model and automatic routing without retraining or opening the reserved holdout.
+- The evaluator exports aggregate counts and a model fingerprint. An optional staff dashboard selection displays the report when the backend is configured with its path.
+- Verified Python tests, the backend test suite, the Angular build and isolated staff API access using synthetic fixtures. No real college notices have been evaluated yet.
+- Follow [the review guide](REVIEWED_EVALUATION.md) to prepare a local set and display results. Keep notice text out of Git and review small-sample privacy and accuracy limitations before sharing results.
+
 ## 16 December · Fluid dashboard layouts
 
 - Removed fixed maximum widths from the student dashboard, staff workspace and AI evaluation screen. Their grids now use the available viewport width with responsive gutters.
