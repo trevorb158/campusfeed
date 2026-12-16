@@ -91,6 +91,12 @@ Sign in with the identifier and password. Staff can save drafts, publish and arc
 
 The three office accounts use the existing unit-admin permissions, including college-wide publishing. HODs can manage students only within their assigned department. If sign-in still asks for an email, stop the old frontend and backend, pull the latest changes, and restart both. The current sign-in form accepts a username or admission number.
 
+### ICT Unit password resets
+
+Sign in as `ICTUnit` and open **Password resets**. Search by admission number, username or name, verify the account holder, then enter and confirm the new password. The reset invalidates existing sessions and records the actor, target and time. ICT recovery accounts cannot be reset through this screen. Share the new password securely with the account holder.
+
+Flyway V9 grants reset permission to the existing seeded ICT Unit account. On a fresh database, run the local seed after starting the backend. For production, grant `can_reset_passwords` only to a verified `UNIT_ADMIN` account through an authorized database administrator. The shared demo password is unsuitable for production.
+
 ### Run neural audience suggestions
 
 Start the local Python service in a separate terminal before using the staff workspace.

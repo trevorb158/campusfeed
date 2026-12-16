@@ -1,5 +1,6 @@
 package com.campusfeed.api.config;
 
+import com.campusfeed.api.repository.UserAccountRepository;
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -15,6 +16,11 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -73,11 +79,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder() {
+    JwtDecoder jwtDecoder(UserAccountRepository users) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(signingKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
+        OAuth2TokenValidator<Jwt> credentials = jwt -> {
+            try {
+                Long id = Long.valueOf(jwt.getSubject());
+                Object claim = jwt.getClaim("credentialVersion");
+                if (claim != null && !(claim instanceof Number)) {
+                    return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+                }
+                long version = claim == null ? 0L : ((Number) claim).longValue();
+                boolean current = users.findByIdAndEnabledTrue(id)
+                        .map(user -> user.getCredentialVersion() == version)
+                        .orElse(false);
+                if (current) return OAuth2TokenValidatorResult.success();
+            } catch (IllegalArgumentException | NullPointerException ignored) {
+                // Invalid subject or version.
+            }
+            return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Session is no longer valid", null));
+        };
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(issuer), credentials));
         return decoder;
     }
 

@@ -1,5 +1,11 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · ICT Unit password resets
+
+- Added a password reset workspace for accounts explicitly granted ICT reset permission. The ICT Unit can search students and staff, verify the selected account and set a new password.
+- Backend authorization protects the endpoints. Reset-enabled recovery accounts are excluded, and each reset records the actor, target and time without storing the password in the audit log.
+- Password changes advance a credential version, invalidating existing sessions. Flyway V9 enables the seeded ICT Unit account; the local seed also enables it on fresh databases.
+
 ## 16 December · Additional staff accounts
 
 - Extended the local seed to cover HODs for all five departments and the Loan Officer, Admission and ICT Unit offices. The office accounts use the existing unit-admin role.

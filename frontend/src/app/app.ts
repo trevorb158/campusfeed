@@ -37,6 +37,7 @@ interface Account {
   role: string;
   departmentId: number | null;
   departmentName: string | null;
+  canResetPasswords: boolean;
 }
 
 interface StudentProfile {

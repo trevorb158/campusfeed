@@ -38,6 +38,12 @@ public class UserAccount {
     @Column(name = "profile_reviewed", nullable = false)
     private boolean profileReviewed;
 
+    @Column(name = "can_reset_passwords", nullable = false)
+    private boolean canResetPasswords;
+
+    @Column(name = "credential_version", nullable = false)
+    private long credentialVersion;
+
     @Column(name = "registration_number", unique = true, length = 40)
     private String registrationNumber;
 
@@ -123,6 +129,12 @@ public class UserAccount {
     public String getOfficeName() { return officeName; }
     public String getUsername() { return username; }
     public boolean isProfileReviewed() { return profileReviewed; }
+    public boolean canResetPasswords() { return canResetPasswords; }
+    public long getCredentialVersion() { return credentialVersion; }
+    public void resetPassword(String encodedPassword) {
+        this.passwordHash = encodedPassword;
+        this.credentialVersion++;
+    }
     public String getRegistrationNumber() { return registrationNumber; }
     public AccountRole getRole() { return role; }
     public Department getDepartment() { return department; }

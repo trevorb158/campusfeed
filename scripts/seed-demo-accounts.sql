@@ -80,3 +80,6 @@ SELECT username, full_name, role, department_id, enabled FROM users
 WHERE username IN ('ICTHOD', 'EEHOD', 'BUSHOD', 'MECHHOD', 'CIVILHOD',
                    'LoanOfficer', 'Admission', 'ICTUnit', 'Dean', 'registrar')
 ORDER BY role, username;
+
+UPDATE users SET can_reset_passwords = TRUE
+WHERE username = 'ICTUnit' AND email = 'ict.unit@campusfeed.test' AND role = 'UNIT_ADMIN';

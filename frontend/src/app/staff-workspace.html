@@ -10,11 +10,16 @@
     @if (account().role === 'DEPT_ADMIN') {
       <button type="button" [class.selected]="page() === 'students'" (click)="navigate('students')">Department students</button>
     }
+    @if (account().canResetPasswords) {
+      <button type="button" [class.selected]="page() === 'passwords'" (click)="navigate('passwords')">Password resets</button>
+    }
   </nav>
   <main>
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
     @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
-    @if (page() === 'evaluation') {
+    @if (page() === 'passwords') {
+      <app-password-resets />
+    } @else if (page() === 'evaluation') {
       <app-ai-evaluation />
     } @else if (page() === 'students') {
       <app-hod-students [levels]="levels()" [departmentName]="account().departmentName" />

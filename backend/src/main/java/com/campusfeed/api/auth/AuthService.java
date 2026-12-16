@@ -72,6 +72,7 @@ public class AuthService {
                 .subject(account.getId().toString())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
+                .claim("credentialVersion", account.getCredentialVersion())
                 .claim("roles", List.of("ROLE_" + account.getRole().name()))
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();

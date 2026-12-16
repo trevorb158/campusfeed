@@ -6,6 +6,10 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import jakarta.persistence.LockModeType;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
     Optional<UserAccount> findByIdAndEnabledTrue(Long id);
@@ -16,4 +20,16 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, Long> 
     Page<UserAccount> findByRoleAndDepartmentId(AccountRole role, Long departmentId, Pageable pageable);
     boolean existsByEmail(String email);
     boolean existsByRegistrationNumber(String registrationNumber);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from UserAccount u where u.id = :id")
+    Optional<UserAccount> lockForPasswordReset(@Param("id") Long id);
+
+    @Query("""
+            select u from UserAccount u where u.enabled = true and u.canResetPasswords = false
+            and (locate(lower(:query), lower(coalesce(u.registrationNumber, ''))) > 0
+              or locate(lower(:query), lower(coalesce(u.username, ''))) > 0
+              or locate(lower(:query), lower(u.fullName)) > 0)
+            """)
+    Page<UserAccount> searchPasswordResetAccounts(@Param("query") String query, Pageable pageable);
 }
