@@ -1,6 +1,7 @@
 package com.campusfeed.api.staff;
 
 import com.campusfeed.api.domain.LoanStatus;
+import com.campusfeed.api.domain.AudienceMode;
 import com.campusfeed.api.domain.Gender;
 import com.campusfeed.api.domain.PostType;
 import com.campusfeed.api.domain.ResidenceStatus;
@@ -20,4 +21,5 @@ public record NoticeRequest(
         Gender gender,
         ResidenceStatus residence,
         LoanStatus loanStatus,
+        AudienceMode audienceMode,
         LocalDateTime expiresAt) {}

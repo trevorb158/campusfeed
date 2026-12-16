@@ -3,6 +3,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from audience import load_model, suggest
+from routing import route
 
 MODEL = load_model(os.environ["ML_MODEL_PATH"]) if os.environ.get("ML_MODEL_PATH") else load_model()
 
@@ -21,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
                    {"status": "ready", "modelVersion": MODEL.get("version")} if self.path == "/health" else {"error": "Not found"})
 
     def do_POST(self):
-        if self.path != "/predict":
+        if self.path not in ("/predict", "/route"):
             return self.reply(404, {"error": "Not found"})
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -33,7 +34,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": "Title and body are required"})
             if len(title) > 180 or len(body) > 10000:
                 return self.reply(400, {"error": "Notice exceeds length limit"})
-            self.reply(200, suggest(MODEL, title, body, genders=False))
+            self.reply(200, route(MODEL, title, body) if self.path == "/route"
+                       else suggest(MODEL, title, body, genders=False))
         except (ValueError, AttributeError, UnicodeError):
             self.reply(400, {"error": "Invalid JSON"})
 

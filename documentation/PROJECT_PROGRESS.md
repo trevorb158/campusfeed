@@ -1,5 +1,14 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Automatic audience publishing
+
+- New notices default to automatic audience selection. Staff write the notice and select **Publish notice**. The backend saves a draft, asks the neural service to route it and publishes the resolved restrictions.
+- The routing service checks model scores and direct audience wording. Conflicts, exclusions, unsupported qualifiers and uncertain results leave the notice in drafts for manual review. Staff can also choose manual audience selection from the start.
+- Department admins remain restricted to their own department. The feed continues to enforce the stored audience against student profiles.
+- Flyway V6 adds an audience mode. Existing notices remain manual. Restart the backend and neural service after updating.
+- Run `python3 ml-service/evaluate_routing.py` to measure automatic decisions on the permitted sets. These examples cannot establish real-world accuracy. The legacy set has no gender labels, and the reserved holdout remains unopened.
+- The current checks automatically routed 26 of 101 development notices and 20 of 28 demo notices, with exact audience matches for those routed examples. The remaining notices required review. The legacy set routed 16 of 32, with 15 exact matches and one unscored gender decision. These small, previously inspected sets do not establish production accuracy.
+
 ## 16 December · Staff AI evaluation dashboard
 
 - Added a staff-only AI evaluation screen with development, demo and legacy dataset selection. It compares exact matches and notices with false suggestions, and shows precision, recall, wrong, invented and missed suggestions for each audience field.

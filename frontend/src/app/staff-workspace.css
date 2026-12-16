@@ -21,6 +21,8 @@ textarea { resize: vertical; }
 .audience-heading { border-top: 1px solid var(--edge); padding-top: 14px; }
 .audience-heading h3 { font-size: 22px; margin: 0; }
 .audience-heading p { margin: 4px 0 0; }
+.automatic-option { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.automatic-option input { width: auto; accent-color: var(--orange); }
 .form-actions { flex-wrap: wrap; }
 .primary-button, .secondary-button { min-height: 42px; padding: 8px 15px; }
 .secondary-button { background: var(--glass); color: var(--cream); border: 1px solid var(--edge); border-radius: 10px; font-size: 13px; font-weight: 700; }

@@ -16,13 +16,16 @@ public class StaffNoticeService {
     private final PostRepository posts;
     private final DepartmentRepository departments;
     private final StudyLevelRepository levels;
+    private final AutomaticAudienceService automatic;
 
     public StaffNoticeService(UserAccountRepository users, PostRepository posts,
-                              DepartmentRepository departments, StudyLevelRepository levels) {
+                              DepartmentRepository departments, StudyLevelRepository levels,
+                              AutomaticAudienceService automatic) {
         this.users = users;
         this.posts = posts;
         this.departments = departments;
         this.levels = levels;
+        this.automatic = automatic;
     }
 
     @Transactional(readOnly = true)
@@ -53,11 +56,19 @@ public class StaffNoticeService {
         UserAccount author = staff(accountId);
         Post post = ownedPost(author, postId);
         requireDraft(post);
-        checkScope(author, post.getTargetDepartment());
         LocalDateTime now = LocalDateTime.now();
         if (post.getExpiresAt() != null && !post.getExpiresAt().isAfter(now)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Expiry must be in the future");
         }
+        if (post.getAudienceMode() == AudienceMode.AUTO) {
+            var selection = automatic.resolve(post.getTitle(), post.getBody());
+            Department department = selection.department();
+            if (author.getRole() == AccountRole.DEPT_ADMIN && department == null) department = author.getDepartment();
+            checkScope(author, department);
+            post.revise(post.getTitle(), post.getBody(), post.getType(), department, selection.level(),
+                    selection.category(), selection.gender(), selection.residence(), selection.loanStatus(), post.getExpiresAt());
+        }
+        checkScope(author, post.getTargetDepartment());
         post.publish(now);
         return NoticeResponse.from(post);
     }
@@ -74,6 +85,19 @@ public class StaffNoticeService {
     }
 
     private void revise(Post post, UserAccount author, NoticeRequest request) {
+        AudienceMode mode = request.audienceMode() == null ? AudienceMode.MANUAL : request.audienceMode();
+        if (mode == AudienceMode.AUTO) {
+            if (request.departmentId() != null || request.levelCode() != null || request.category() != null
+                    || request.gender() != null || request.residence() != null || request.loanStatus() != null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose automatic or manual audience selection");
+            }
+            Department scope = author.getRole() == AccountRole.DEPT_ADMIN ? author.getDepartment() : null;
+            checkScope(author, scope);
+            post.revise(request.title().trim(), request.body().trim(), request.type(), scope, null, null,
+                    null, null, null, request.expiresAt());
+            post.setAudienceMode(mode);
+            return;
+        }
         AudienceChoices.validate(request.gender(), request.loanStatus(), false);
         Department department = request.departmentId() == null ? null : departments.findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown department"));
@@ -86,6 +110,7 @@ public class StaffNoticeService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown study level"));
         post.revise(request.title().trim(), request.body().trim(), request.type(), department, level,
                 request.category(), request.gender(), request.residence(), request.loanStatus(), request.expiresAt());
+        post.setAudienceMode(mode);
     }
 
     private UserAccount staff(Long accountId) {

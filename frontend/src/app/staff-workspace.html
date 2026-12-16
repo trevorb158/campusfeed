@@ -9,14 +9,14 @@
     @if (evaluationOpen()) {
       <app-ai-evaluation />
     } @else {
-    <div class="workspace-heading"><p class="eyebrow">Staff workspace</p><h1>Publish campus notices</h1><p>Prepare a draft, review its audience, then publish it to eligible students.</p></div>
+    <div class="workspace-heading"><p class="eyebrow">Staff workspace</p><h1>Publish campus notices</h1><p>Write a notice and publish it to the students it reaches.</p></div>
     <div class="workspace-grid">
       <section id="notice-editor" class="panel editor">
         <p class="eyebrow">{{ editingId() === null ? 'New notice' : 'Edit draft' }}</p>
         <h2>{{ editingId() === null ? 'Compose a draft' : 'Update draft' }}</h2>
         @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
         @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
-        <form (ngSubmit)="save()" #noticeForm="ngForm">
+        <form (ngSubmit)="save(true)" #noticeForm="ngForm">
           <label>Title<input name="title" [(ngModel)]="form.title" (ngModelChange)="clearSuggestions()" maxlength="180" required placeholder="Notice title"></label>
           <label>Notice type<select name="type" [(ngModel)]="form.type"><option value="NEWS">News</option><option value="ADVERT">Advert</option></select></label>
           <label class="wide">Content<textarea name="body" [(ngModel)]="form.body" (ngModelChange)="clearSuggestions()" maxlength="10000" rows="5" required placeholder="Write the announcement"></textarea></label>
@@ -30,7 +30,13 @@
               <button class="secondary-button" type="button" [disabled]="busy()" (click)="removePhoto()">Remove photo</button>
             }
           </div>
-          <div class="audience-heading wide"><h3>Audience</h3><p>Students must match every selected restriction. Leave fields open for all students.</p></div>
+          <div class="audience-heading wide"><h3>Audience</h3>
+            <label class="automatic-option"><input type="checkbox" [checked]="automatic()"
+              (change)="automatic.set(!automatic())"> Select audience automatically with AI</label>
+            @if (automatic()) { <p>Publish to let the model select the audience. Unclear notices stay in drafts for review.</p> }
+            @else { <p>Students must match every selected restriction. Leave fields open for all students.</p> }
+          </div>
+          @if (!automatic()) {
           <div class="suggestion-panel wide">
             <button class="secondary-button" type="button" [disabled]="suggesting() || !form.title.trim() || !form.body.trim()" (click)="requestSuggestions()">{{ suggesting() ? 'Analyzing…' : 'Suggest audience with AI' }}</button>
             <p class="hint">The model reads the title and content. Review its suggestions before applying them. Scores are not guarantees of accuracy.</p>
@@ -68,9 +74,15 @@
           <label>Residence<select name="residence" [(ngModel)]="form.residence"><option value="">Any residence</option><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside hostel</option></select></label>
           <label>Funding status<select name="loanStatus" [(ngModel)]="form.loanStatus"><option value="">Any funding status</option>@if (form.loanStatus === 'NO_LOAN' || form.loanStatus === 'OTHER_LOAN') { <option [value]="form.loanStatus" disabled>Previous funding type</option> }<option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
           <label>Gender<select name="gender" [(ngModel)]="form.gender"><option value="">Any gender</option>@if (form.gender === 'OTHER') { <option value="OTHER" disabled>Previous gender selection</option> }<option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+          @if (reviewRequired()) {
+            <label class="automatic-option wide"><input type="checkbox" [checked]="reviewed()"
+              (change)="reviewed.set(!reviewed())"> I have checked the audience, including any fields left open.</label>
+          }
+          }
           <label class="wide">Expiry <span class="hint">Optional, using local time</span><input type="datetime-local" name="expiresAt" [(ngModel)]="form.expiresAt"></label>
-          @if (!validAudience()) { <p class="hint wide" role="status">Choose a current audience option or explicitly select Any before saving.</p> }
-          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid || !validAudience()">{{ busy() ? 'Saving…' : 'Save draft' }}</button>
+          @if (!automatic() && !validAudience()) { <p class="hint wide" role="status">Choose a current audience option or explicitly select Any before saving.</p> }
+          <div class="form-actions wide"><button class="primary-button" type="submit" [disabled]="busy() || noticeForm.invalid || (!automatic() && (!validAudience() || (reviewRequired() && !reviewed())))">{{ busy() ? 'Working…' : 'Publish notice' }}</button>
+            <button class="secondary-button" type="button" (click)="save()" [disabled]="busy() || noticeForm.invalid || (!automatic() && !validAudience())">Save draft</button>
             @if (editingId() !== null) { <button type="button" class="secondary-button" (click)="reset()">Cancel edit</button> }
           </div>
         </form>
@@ -88,7 +100,7 @@
             <div class="form-actions">
               @if (notice.status === 'DRAFT') {
                 <button class="secondary-button" type="button" (click)="edit(notice)">Edit</button>
-                <button class="secondary-button" type="button" [disabled]="editingId() === notice.id || busy()" (click)="pending.set({id: notice.id, action: 'publish'})">Publish</button>
+                <button class="secondary-button" type="button" [disabled]="editingId() === notice.id || busy()" (click)="publishDraft(notice)">Publish</button>
               }
               @if (notice.status !== 'ARCHIVED') { <button class="secondary-button" type="button" (click)="pending.set({id: notice.id, action: 'archive'})">Archive</button> }
             </div>

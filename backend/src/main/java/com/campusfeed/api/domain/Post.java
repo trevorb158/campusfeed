@@ -39,6 +39,10 @@ public class Post {
     @Column(nullable = false, length = 12)
     private PostStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "audience_mode", nullable = false, length = 12)
+    private AudienceMode audienceMode = AudienceMode.MANUAL;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "target_department_id")
     private Department targetDepartment;
@@ -110,6 +114,11 @@ public class Post {
         publishedAt = now;
     }
 
+    public void setAudienceMode(AudienceMode mode) {
+        if (status != PostStatus.DRAFT) throw new IllegalStateException("Only drafts can be edited");
+        this.audienceMode = mode;
+    }
+
     public void archive(LocalDateTime now) {
         if (status == PostStatus.ARCHIVED) throw new IllegalStateException("Post is already archived");
         status = PostStatus.ARCHIVED;
@@ -125,6 +134,7 @@ public class Post {
     public String getBody() { return body; }
     public PostType getType() { return type; }
     public PostStatus getStatus() { return status; }
+    public AudienceMode getAudienceMode() { return audienceMode; }
     public Department getTargetDepartment() { return targetDepartment; }
     public StudyLevel getTargetLevel() { return targetLevel; }
     public StudyCategory getTargetCategory() { return targetCategory; }

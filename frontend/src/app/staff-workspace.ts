@@ -11,6 +11,7 @@ interface Notice {
   id: number; title: string; body: string; type: string; status: string; photoPresent: boolean;
   departmentId: number | null; levelCode: string | null; category: string | null;
   gender: string | null; residence: string | null; loanStatus: string | null; expiresAt: string | null; publishedAt: string | null;
+  audienceMode: 'AUTO' | 'MANUAL';
 }
 interface Prediction { value: string; confidence: number; evidence?: string; }
 interface Suggestions {
@@ -39,6 +40,9 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
   protected readonly evaluationOpen = signal(false);
+  protected readonly automatic = signal(true);
+  protected readonly reviewRequired = signal(false);
+  protected readonly reviewed = signal(false);
 
   protected readonly photoFile = signal<File | null>(null);
   protected readonly photoPreview = signal('');
@@ -163,6 +167,9 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.clearPhotoSelection();
     this.existingPhoto.set(false);
     this.editingId.set(null);
+    this.automatic.set(true);
+    this.reviewRequired.set(false);
+    this.reviewed.set(false);
     this.form = this.emptyForm();
     if (this.account().role === 'DEPT_ADMIN') this.form.departmentId = this.account().departmentId;
     this.pending.set(null);
@@ -174,6 +181,9 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.clearPhotoSelection();
     this.existingPhoto.set(notice.photoPresent);
     this.editingId.set(notice.id);
+    this.automatic.set(notice.audienceMode === 'AUTO');
+    this.reviewRequired.set(false);
+    this.reviewed.set(false);
     this.form = {
       title: notice.title, body: notice.body, type: notice.type, departmentId: notice.departmentId,
       studyTarget: notice.levelCode ? `level:${notice.levelCode}` : notice.category ? `category:${notice.category}` : '',
@@ -190,29 +200,34 @@ export class StaffWorkspace implements OnInit, OnDestroy {
       && ['', 'PRIVATE', 'HESLB', 'GOVERNMENT_SPONSORED'].includes(this.form.loanStatus);
   }
 
-  protected save(): void {
-    if (this.busy() || !this.validAudience()) return;
+  protected save(publish = false): void {
+    if (this.busy() || !this.form.title.trim() || !this.form.body.trim() || (!this.automatic() && !this.validAudience())) return;
+    if (publish && !this.automatic() && this.reviewRequired() && !this.reviewed()) return;
     this.error.set('');
     this.message.set('');
     this.busy.set(true);
     const [kind, value] = this.form.studyTarget.split(':');
     const payload = {
       title: this.form.title, body: this.form.body, type: this.form.type,
-      departmentId: this.form.departmentId, levelCode: kind === 'level' ? value : null,
-      category: kind === 'category' ? value : null, gender: this.form.gender || null,
-      residence: this.form.residence || null, loanStatus: this.form.loanStatus || null, expiresAt: this.form.expiresAt || null,
+      audienceMode: this.automatic() ? 'AUTO' : 'MANUAL',
+      departmentId: this.automatic() ? null : this.form.departmentId, levelCode: !this.automatic() && kind === 'level' ? value : null,
+      category: !this.automatic() && kind === 'category' ? value : null, gender: this.automatic() ? null : this.form.gender || null,
+      residence: this.automatic() ? null : this.form.residence || null,
+      loanStatus: this.automatic() ? null : this.form.loanStatus || null, expiresAt: this.form.expiresAt || null,
     };
     const id = this.editingId();
     const request = id === null ? this.http.post<Notice>(this.api, payload) : this.http.put<Notice>(`${this.api}/${id}`, payload);
     request.subscribe({
       next: saved => {
+        this.editingId.set(saved.id);
+        const finish = () => publish ? this.publishSaved(saved.id) : this.finishSave();
         const file = this.photoFile();
-        if (!file) { this.finishSave(); return; }
+        if (!file) { finish(); return; }
         const data = new FormData();
         data.append('file', file);
         this.editingId.set(saved.id);
         this.http.put(`${this.api}/${saved.id}/photo`, data).subscribe({
-          next: () => this.finishSave(),
+          next: () => { this.clearPhotoSelection(); this.existingPhoto.set(true); finish(); },
           error: (error: HttpErrorResponse) => {
             this.busy.set(false);
             this.error.set('Draft saved, but photo upload failed. ' + this.describe(error));
@@ -221,6 +236,29 @@ export class StaffWorkspace implements OnInit, OnDestroy {
         });
       },
       error: (error: HttpErrorResponse) => { this.busy.set(false); this.error.set(this.describe(error)); },
+    });
+  }
+
+  private publishSaved(id: number): void {
+    this.http.post<Notice>(`${this.api}/${id}/publish`, {}).subscribe({
+      next: notice => {
+        this.busy.set(false);
+        this.reset();
+        this.message.set('Notice published to ' + this.audienceText(notice) + '.');
+        this.reload();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.busy.set(false);
+        if (this.automatic() && (error.status === 409 || error.status === 503 || error.status === 403)) {
+          this.automatic.set(false);
+          this.reviewRequired.set(true);
+          this.reviewed.set(false);
+          this.form.departmentId = this.account().role === 'DEPT_ADMIN' ? this.account().departmentId : null;
+          this.form.studyTarget = ''; this.form.gender = ''; this.form.residence = ''; this.form.loanStatus = '';
+          this.error.set('Draft kept for manual audience review. ' + this.describe(error));
+        } else this.error.set(this.describe(error));
+        this.reloadNoticesAfterPhotoError();
+      },
     });
   }
 
@@ -239,6 +277,12 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     });
   }
 
+  protected publishDraft(notice: Notice): void {
+    if (this.busy()) return;
+    this.pending.set({ id: notice.id, action: 'publish' });
+    if (notice.audienceMode === 'AUTO') this.act();
+  }
+
   protected act(): void {
     const action = this.pending();
     if (!action || this.busy()) return;
@@ -253,11 +297,21 @@ export class StaffWorkspace implements OnInit, OnDestroy {
         this.message.set(action.action === 'publish' ? 'Notice published to its eligible audience.' : 'Notice archived.');
         this.reload();
       },
-      error: (error: HttpErrorResponse) => { this.busy.set(false); this.pending.set(null); this.error.set(this.describe(error)); },
+      error: (error: HttpErrorResponse) => {
+        this.busy.set(false); this.pending.set(null);
+        const notice = this.notices().find(item => item.id === action.id);
+        if (action.action === 'publish' && notice?.audienceMode === 'AUTO' && [403, 409, 503].includes(error.status)) {
+          this.edit(notice);
+          this.automatic.set(false);
+          this.reviewRequired.set(true);
+          this.error.set('Draft kept for manual audience review. ' + this.describe(error));
+        } else this.error.set(this.describe(error));
+      },
     });
   }
 
   protected audienceText(notice: Notice): string {
+    if (notice.status === 'DRAFT' && notice.audienceMode === 'AUTO') return 'Automatic selection on publish';
     const names: Record<string, string> = {
       MALE: 'Male', FEMALE: 'Female', OTHER: 'Other (previous)', HOSTEL: 'College hostel', NON_HOSTEL: 'Outside hostel',
       VETA: 'VETA', DIPLOMA: 'Diploma', DEGREE: 'Degree',
@@ -271,6 +325,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
 
   protected confirmText(notice: Notice, action: 'publish' | 'archive'): string {
     if (action === 'archive') return 'Archive this notice? It will no longer appear in student feeds.';
+    if (notice.audienceMode === 'AUTO') return 'Publish this draft using automatic audience selection? Unclear audiences will remain in drafts.';
     const audience = this.audienceText(notice);
     return audience === 'All students'
       ? 'Publish this draft to ALL students? No audience restriction is selected, so every student will see it.'
