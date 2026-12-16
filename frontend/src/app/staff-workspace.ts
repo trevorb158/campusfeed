@@ -1,3 +1,4 @@
+import { API } from './api-path';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, input, output, signal } from '@angular/core';
 import { NoticePhoto } from './notice-photo';
@@ -34,7 +35,7 @@ interface NoticeForm {
 })
 export class StaffWorkspace implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
-  private readonly api = 'http://localhost:8080/api/staff/notices';
+  private readonly api = `${API}/staff/notices`;
   readonly account = input.required<StaffAccount>();
   readonly departments = input.required<Department[]>();
   readonly levels = input.required<Level[]>();
@@ -116,7 +117,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     this.clearSuggestions();
     const version = this.suggestionVersion;
     this.suggesting.set(true);
-    this.http.post<Suggestions>('http://localhost:8080/api/staff/audience-suggestions', {
+    this.http.post<Suggestions>(`${API}/staff/audience-suggestions`, {
       title: this.form.title, body: this.form.body,
     }).subscribe({
       next: result => {

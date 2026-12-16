@@ -35,6 +35,8 @@ Flyway creates the reference tables and inserts roles, departments, and study le
 
    Open `http://localhost:4200`. The page loads the departments and levels from the live API. The metadata endpoints are `GET /api/meta/departments` and `GET /api/meta/levels`.
 
+   The development server proxies `/api` to the local backend. For a phone on the same trusted network, use `npm start -- --host 0.0.0.0` and open the computer's LAN address on port 4200. For deployment, configure the web server to forward `/api` to Spring Boot.
+
 The backend allows `http://localhost:4200` and `http://127.0.0.1:4200` by default. Set `FRONTEND_ORIGINS` to a comma-separated allowlist when serving the frontend from different origins.
 
 ### Student account API
@@ -118,6 +120,8 @@ The script leaves existing notices with the same titles unchanged. It publishes 
 Staff API routes are `GET` and `POST /api/staff/notices`, `PUT /api/staff/notices/{id}`, and `POST /api/staff/notices/{id}/publish` or `/archive`. Students read `GET /api/students/me/feed?page=0`. Staff can manage only their own notices. A draft may be edited before publishing. Archiving removes a notice from student feeds.
 
 ## Project structure
+
+See the [presentation checklist](documentation/PRESENTATION_CHECKLIST.md) for startup checks and a walkthrough. See the [reviewed evaluation guide](documentation/REVIEWED_EVALUATION.md) for evaluating approved real notices.
 
 - `backend/`: Spring Boot API, JPA domain classes, and Flyway migrations.
 - `frontend/`: Angular application.

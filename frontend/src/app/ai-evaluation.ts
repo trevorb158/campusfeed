@@ -1,3 +1,4 @@
+import { API } from './api-path';
 import { DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -49,7 +50,7 @@ export class AiEvaluation implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set(false);
-    this.http.get<EvaluationSummary>('http://localhost:8080/api/staff/ai-evaluation').subscribe({
+    this.http.get<EvaluationSummary>(`${API}/staff/ai-evaluation`).subscribe({
       next: data => { this.summary.set(data); this.loading.set(false); },
       error: () => { this.summary.set(null); this.loading.set(false); this.error.set(true); },
     });

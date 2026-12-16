@@ -1,3 +1,4 @@
+import { API } from './api-path';
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, OnDestroy, inject, input, signal } from '@angular/core';
 
@@ -39,7 +40,7 @@ export class NoticePhoto implements AfterViewInit, OnDestroy {
 
   private load(): void {
     const path = this.staff() ? 'staff/notices' : 'students/me/feed';
-    this.http.get(`http://localhost:8080/api/${path}/${this.postId()}/photo`, { responseType: 'blob' })
+    this.http.get(`${API}/${path}/${this.postId()}/photo`, { responseType: 'blob' })
       .subscribe({
         next: blob => { if (!this.destroyed) this.url.set(URL.createObjectURL(blob)); },
         error: () => { if (!this.destroyed) this.failed.set(true); },

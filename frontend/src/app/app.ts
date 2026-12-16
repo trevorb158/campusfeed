@@ -1,3 +1,4 @@
+import { API } from './api-path';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -72,7 +73,6 @@ interface AuthTokenResponse {
   user: Account;
 }
 
-const API = 'http://localhost:8080/api';
 const TOKEN_KEY = 'campusfeed.access-token';
 
 @Component({

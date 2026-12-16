@@ -1,5 +1,11 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Presentation readiness and device access
+
+- Replaced hard-coded browser API addresses with same-origin requests. The Angular development server proxies the API to Spring Boot, allowing a phone on the same trusted network to reach the backend through the frontend host.
+- Added a read-only service smoke check and a [presentation checklist](PRESENTATION_CHECKLIST.md) covering startup, targeted notices and all-student notices.
+- The production build and an isolated proxy integration check passed, including login, profile and feed access. Physical phone access still depends on the local network and firewall.
+
 ## 16 December · Reviewed notice evaluation
 
 - Added a local evaluator for permissioned, de-identified notices with independently reviewed audience labels. It measures the current model and automatic routing without retraining or opening the reserved holdout.
