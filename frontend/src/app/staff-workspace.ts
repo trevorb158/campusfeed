@@ -11,12 +11,13 @@ interface Notice {
   departmentId: number | null; levelCode: string | null; category: string | null;
   gender: string | null; residence: string | null; loanStatus: string | null; expiresAt: string | null; publishedAt: string | null;
 }
-interface Prediction { value: string; confidence: number; }
+interface Prediction { value: string; confidence: number; evidence?: string; }
 interface Suggestions {
-  department: { id: number; code: string; confidence: number } | null;
+  department: { id: number; code: string; confidence: number; evidence?: string } | null;
   studyTarget: Prediction | null;
   residence: Prediction | null;
   loanStatus: Prediction | null;
+  notes?: string[];
 }
 interface NoticeForm {
   title: string; body: string; type: string; departmentId: number | null;
@@ -255,9 +256,23 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   }
 
   protected audienceText(notice: Notice): string {
+    const names: Record<string, string> = {
+      MALE: 'Male', FEMALE: 'Female', OTHER: 'Other (previous)', HOSTEL: 'College hostel', NON_HOSTEL: 'Outside hostel',
+      VETA: 'VETA', DIPLOMA: 'Diploma', DEGREE: 'Degree',
+    };
     const department = this.departments().find(d => d.id === notice.departmentId)?.name;
     const level = this.levels().find(l => l.code === notice.levelCode)?.displayName;
-    return [department, level ?? notice.category, notice.gender, notice.residence, notice.loanStatus ? this.loanLabel(notice.loanStatus) : null].filter(Boolean).join(' · ') || 'All students';
+    const label = (value: string | null) => (value ? names[value] ?? value : null);
+    return [department, level ?? label(notice.category), label(notice.gender), label(notice.residence),
+      notice.loanStatus ? this.loanLabel(notice.loanStatus) : null].filter(Boolean).join(' · ') || 'All students';
+  }
+
+  protected confirmText(notice: Notice, action: 'publish' | 'archive'): string {
+    if (action === 'archive') return 'Archive this notice? It will no longer appear in student feeds.';
+    const audience = this.audienceText(notice);
+    return audience === 'All students'
+      ? 'Publish this draft to ALL students? No audience restriction is selected, so every student will see it.'
+      : `Publish this draft to: ${audience}? Only students matching every selected field will see it.`;
   }
 
   private emptyForm(): NoticeForm {

@@ -1,43 +1,45 @@
 # Neural audience suggestions
 
-This local Python service suggests department, study group, residence and funding restrictions for a staff notice. It uses small feed-forward neural networks trained with backpropagation. It does not read student profiles, publish notices or decide who receives them.
+The local Python service reads a staff notice and suggests audience restrictions. Staff review the suggestions before applying them. The backend validates the selected labels and staff permissions, and uses stored student profiles to decide who receives a published notice. The model never reads student records or publishes notices.
 
 ## Run
 
-Python 3 is the only requirement. From the project root, start the service in its own terminal.
+From the project root, start the service in a separate terminal.
 
 ```bash
 python3 ml-service/server.py
 ```
 
-The API connects to `http://127.0.0.1:8090` by default. Set `ML_SERVICE_URL` in the backend environment to change the address. `ML_HOST` and `ML_PORT` configure the Python listener. Keep this service on a private network. It has no public authentication of its own.
+The default address is `http://127.0.0.1:8090`. Set `ML_HOST` and `ML_PORT` to change the listener and `ML_SERVICE_URL` in the backend to change its address. The service has no authentication of its own and should remain private. `ML_MODEL_PATH` can select a different local model file for testing.
 
-Start the existing backend and frontend as described in the root README. In the staff workspace, enter a title and content, select **Suggest audience with AI**, review the results, and apply the suggested fields if appropriate. Existing fields without a suggestion are left unchanged. Gender is always selected manually. Department administrators remain limited to their assigned department.
+In the staff workspace, enter a title and content and choose **Suggest audience with AI**. Review the model scores and quoted text, then apply any suggestions. Fields without a suggestion remain unchanged. Gender stays a manual selection. Department administrators remain limited to their assigned department.
 
 ## How it works
 
-1. Text is lowercased and common level spellings such as “Level Four” and “NTA 4” are normalized.
-2. Word and bigram counts are normalized and passed through a 24-unit tanh hidden layer.
-3. Three softmax heads score department, study group and residence independently. A field is withheld when the best class is unrestricted or its score is below 0.65.
-4. A separate 16-unit neural network scores funding wording for Private, HESLB loan or Government sponsored. It withholds suggestions below 0.8 or when the notice is unrestricted.
-5. The Spring API validates suggested labels against the campus directory and staff scope. Staff review and save the draft explicitly. Existing backend eligibility rules control delivery.
+1. `audience.py` splits the title and body into sentences and identifies possible department and study-group mentions. Spellings including “Level Four”, “L4” and “NTA 4” are recognized.
+2. A 24-unit feed-forward mention network scores whether each mention describes the intended audience. A 32-unit sentence network scores residence and funding wording. Both use tanh hidden units and sigmoid outputs.
+3. The aggregator combines scores. Conflicting or ambiguous values can be withheld for manual selection. Suggested fields include a short excerpt from the notice. A score is a model output and is not a calibrated guarantee.
+4. The Spring API checks suggested values against the directory and staff scope. Staff must review and publish explicitly. The feed query enforces the approved restrictions on the server.
 
-Scores are model outputs and are not calibrated probabilities of correctness. The training data is synthetic and small. It cannot reliably interpret ambiguous language, negation, multiple audiences or new departments. A missing suggestion does not mean all students. Review every field, especially before publishing an unrestricted notice.
+The model supports one value per field. It cannot express arbitrary combinations such as “ICT or Business” in a single department field. Staff must review conflicts and unrestricted fields carefully. Funding is self-declared. Synthetic training and small hand-written evaluation sets do not establish accuracy on real campus notices. Collect consented, reviewed examples for a separate real-world evaluation.
 
-## Train and test
+## Train and evaluate
+
+Python 3 is sufficient. The full run generates 24,000 synthetic notices and trains two networks for 14 epochs. It can take several minutes. On platforms with fork support the networks train in parallel.
 
 ```bash
-python3 ml-service/train.py
-python3 ml-service/train_loan.py
+python3 ml-service/train_audience.py
 python3 -m unittest discover -s ml-service -p 'test_*.py'
+python3 ml-service/evaluate.py --engine both --sets dev,demo,legacy
 ```
 
-Training uses a fixed random seed and writes `model.json`. The reported held-out accuracy uses a different event title with the same synthetic audience phrases and label combinations. It is a basic implementation check, and cannot measure real campus performance. Collect consented, reviewed examples and evaluate on distinct real notices before deployment. No student records are included in the training set. Funding type is student-declared. Older profiles with previous funding values keep those values until updated and cannot match notices targeting the new categories. The model reads notice text only and does not infer a student’s funding status.
+To experiment without replacing the deployed weights, use `--output /tmp/campusfeed-candidate.json` and pass `--audience-model /tmp/campusfeed-candidate.json` to the evaluator. Add `-v` to inspect errors. The evaluator defaults to development, demo and legacy sets. The reserved holdout is only read when explicitly requested with `--sets holdout` or `--sets all`. Keep it untouched until the final evaluation.
+
+The older `model.json` and `loan-model.json` and their trainers remain available for baseline comparisons. They are not used by the current inference endpoint.
 
 ## Study for the mentor review
 
-- [3Blue1Brown neural networks](https://www.3blue1brown.com/neural-networks) introduces layers, weights and how training works. Relate these to the hidden layer in `model.py`.
-- [StatQuest on cross entropy](https://www.youtube.com/watch?v=6ArSys5qHAU) explains the loss used by the classifier. In this implementation the softmax output error supplies the training gradient.
-- [StatQuest video index](https://statquest.org/video_index) includes the neural network lessons on softmax and backpropagation.
+- [3Blue1Brown neural networks](https://www.3blue1brown.com/neural-networks) explains layers and weights.
+- [StatQuest video index](https://statquest.org/video_index) includes backpropagation and cross-entropy lessons.
 
-Practice explaining one notice from text through the three output fields, then explain why the backend still checks the approved audience.
+Practice following one notice through mention detection, neural scoring, staff review and backend eligibility checks.

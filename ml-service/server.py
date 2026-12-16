@@ -2,11 +2,9 @@
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-from model import predict, predict_loan
+from audience import load_model, suggest
 
-MODEL = json.loads(Path(__file__).with_name("model.json").read_text())
-LOAN_MODEL = json.loads(Path(__file__).with_name("loan-model.json").read_text())
+MODEL = load_model(os.environ["ML_MODEL_PATH"]) if os.environ.get("ML_MODEL_PATH") else load_model()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -20,7 +18,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.reply(200 if self.path == "/health" else 404,
-                   {"status": "ready"} if self.path == "/health" else {"error": "Not found"})
+                   {"status": "ready", "modelVersion": MODEL.get("version")} if self.path == "/health" else {"error": "Not found"})
 
     def do_POST(self):
         if self.path != "/predict":
@@ -35,10 +33,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {"error": "Title and body are required"})
             if len(title) > 180 or len(body) > 10000:
                 return self.reply(400, {"error": "Notice exceeds length limit"})
-            text = title + ". " + body
-            result = predict(MODEL, text)
-            result["loanStatus"] = predict_loan(LOAN_MODEL, text)
-            self.reply(200, result)
+            self.reply(200, suggest(MODEL, title, body, genders=False))
         except (ValueError, AttributeError, UnicodeError):
             self.reply(400, {"error": "Invalid JSON"})
 
@@ -50,5 +45,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     address = os.environ.get("ML_HOST", "127.0.0.1")
     port = int(os.environ.get("ML_PORT", "8090"))
-    print(f"CampusFeed neural service listening on http://{address}:{port}", flush=True)
-    ThreadingHTTPServer((address, port), Handler).serve_forever()
+    with ThreadingHTTPServer((address, port), Handler) as server:
+        print(f"CampusFeed neural service listening on http://{address}:{server.server_port}", flush=True)
+        server.serve_forever()

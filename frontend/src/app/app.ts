@@ -1,9 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { StaffWorkspace } from './staff-workspace';
 import { NoticePhoto } from './notice-photo';
+import { SessionExpiry } from './session-expiry';
 
 interface Department {
   id: number;
@@ -81,6 +82,19 @@ const TOKEN_KEY = 'campusfeed.access-token';
 })
 export class App implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly sessionExpiry = inject(SessionExpiry);
+
+  constructor() {
+    // The interceptor flags a rejected token; return to sign-in with a clear explanation.
+    effect(() => {
+      if (!this.sessionExpiry.expired()) return;
+      untracked(() => {
+        this.sessionExpiry.expired.set(false);
+        this.signOut();
+        this.formError.set('Your session has expired. Please sign in again.');
+      });
+    });
+  }
 
   protected readonly view = signal<View>('login');
   protected readonly account = signal<Account | null>(null);

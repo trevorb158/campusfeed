@@ -3,6 +3,7 @@ import json
 import random
 from pathlib import Path
 from model import HEADS, features, forward, tokens
+from background import framed, incidental_examples, neutral_text
 
 ROOT = Path(__file__).resolve().parent
 SEED = 41
@@ -62,6 +63,16 @@ def examples():
                         else:
                             text = f"{title}: {scope or 'all college students'}. {body}."
                         (test if event_index == len(EVENTS) - 1 else train).append((text, labels))
+    extra = random.Random(SEED + 1)
+    train += incidental_examples(extra, 1500, DEPARTMENTS, STUDIES, RESIDENCES)
+    train += [(neutral_text(extra), {"department": "NONE", "studyTarget": "NONE", "residence": "NONE"})
+              for _ in range(1200)]
+    for _ in range(2000):
+        department, study, residence = (extra.choice(list(pool)) for pool in (DEPARTMENTS, STUDIES, RESIDENCES))
+        scope = ", ".join(filter(None, (extra.choice(DEPARTMENTS[department]), extra.choice(STUDIES[study]),
+                                        extra.choice(RESIDENCES[residence]))))
+        labels = {"department": department, "studyTarget": study, "residence": residence}
+        train.append((framed(extra, scope) if scope else neutral_text(extra), labels))
     return train, test
 
 
@@ -107,10 +118,21 @@ def train():
             predicted = classes[max(range(len(classes)), key=outputs[name].__getitem__)]
             correct[name] += predicted == labels[name]
     metrics = {name: round(n / len(test_set), 3) for name, n in correct.items()}
-    model["evaluation"] = {"kind": "synthetic held-out event, same audience phrases and label combinations",
+    model["evaluation"] = {"kind": "synthetic held-out event, same audience phrases and label combinations; "
+                                   "run evaluate.py for realistic notices",
                            "examples": len(test_set), "accuracy": metrics}
-    (ROOT / "model.json").write_text(json.dumps(model, separators=(",", ":")))
+    (ROOT / "model.json").write_text(json.dumps(rounded(model), separators=(",", ":")))
     print(json.dumps(model["evaluation"], indent=2))
+
+
+def rounded(value):
+    if isinstance(value, float):
+        return round(value, 5)
+    if isinstance(value, list):
+        return [rounded(item) for item in value]
+    if isinstance(value, dict):
+        return {key: rounded(item) for key, item in value.items()}
+    return value
 
 
 if __name__ == "__main__":

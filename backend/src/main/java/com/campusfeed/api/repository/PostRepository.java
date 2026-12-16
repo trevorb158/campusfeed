@@ -51,7 +51,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
               and (p.targetGender is null or p.targetGender = :gender)
               and (p.targetResidence is null or p.targetResidence = :residence)
               and (p.targetLoanStatus is null or p.targetLoanStatus = :loanStatus)
-            order by p.publishedAt desc
+            order by p.publishedAt desc, p.id desc
             """)
     Slice<Post> findEligibleForStudent(
             @Param("postId") Long postId,

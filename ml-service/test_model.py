@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from model import HEADS, predict, tokens
+from model import HEADS, predict, predict_loan, tokens
 
 
 class ModelTests(unittest.TestCase):
@@ -30,6 +30,16 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(result["department"]["value"], "ICT")
         self.assertEqual(result["studyTarget"]["value"], "level:L4")
         self.assertEqual(result["residence"]["value"], "HOSTEL")
+
+    def test_notices_without_a_target_get_no_invented_audience(self):
+        loan_model = json.loads(Path(__file__).with_name("loan-model.json").read_text())
+        for text in ["Health and wellness seminar. Female students are invited to the wellness seminar in the main hall.",
+                     "Welcome back. Welcome back to campus. We wish you a productive semester.",
+                     "Dissertation proposal deadline. Degree students must submit their dissertation proposals by Friday."]:
+            result = predict(self.model, text)
+            self.assertIsNone(result["residence"]["value"], text)
+            self.assertIsNone(result["department"]["value"], text)
+            self.assertIsNone(predict_loan(loan_model, text)["value"], text)
 
 class LoanModelTests(unittest.TestCase):
     def test_loan_audiences(self):

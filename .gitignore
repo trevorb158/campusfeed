@@ -7,3 +7,6 @@ dist/
 .vscode/
 .venv/
 __pycache__/
+
+# Keep the reserved evaluation set local until the final evaluation.
+ml-service/eval_holdout.json

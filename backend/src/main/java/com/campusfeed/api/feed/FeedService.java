@@ -8,8 +8,10 @@ import com.campusfeed.api.repository.UserAccountRepository;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FeedService {
@@ -42,11 +44,11 @@ public class FeedService {
     public Slice<Post> forStudent(Long studentId, Pageable pageable) {
         UserAccount student = userAccountRepository.findByIdAndEnabledTrue(studentId)
                 .filter(account -> account.getRole() == AccountRole.STUDENT)
-                .orElseThrow(() -> new IllegalArgumentException("Enabled student account was not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Account unavailable"));
 
         if (student.getDepartment() == null || student.getLevel() == null
                 || student.getGender() == null || student.getResidence() == null) {
-            throw new IllegalStateException("Student audience profile is incomplete");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Complete your profile to see notices");
         }
 
         return postRepository.findEligibleForStudent(

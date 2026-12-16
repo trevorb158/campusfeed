@@ -3,6 +3,7 @@ import json
 import random
 from pathlib import Path
 from model import features, forward, tokens
+from background import framed, neutral_text
 
 ROOT = Path(__file__).resolve().parent
 LABELS = ["NONE", "HESLB", "PRIVATE", "GOVERNMENT_SPONSORED"]
@@ -31,6 +32,16 @@ def main():
                 for text in (f"{title} for {phrase}. {action}.", f"{action}. Audience: {phrase}.",
                              f"This notice is for {phrase}. {title}."):
                     (test if i == len(EVENTS) - 1 else train).append((text, label))
+    # Ordinary notices and non-funding audiences teach the network to stay silent.
+    extra = random.Random(88)
+    non_funding = ["Level 6 Civil students", "ICT diploma students", "degree trainees", "students staying in hostels",
+                   "VETA students", "Electrical Engineering students", "students outside the hostel",
+                   "all first-year students"]
+    train += [(neutral_text(extra), "NONE") for _ in range(1200)]
+    train += [(framed(extra, extra.choice(non_funding)), "NONE") for _ in range(600)]
+    for label, phrases in PHRASES.items():
+        if label != "NONE":
+            train += [(framed(extra, extra.choice(phrases)), label) for _ in range(250)]
     vocabulary = {word: i for i, word in enumerate(sorted({t for text, _ in train for t in tokens(text)}))}
     width = 16
     rand = lambda: rng.uniform(-0.12, 0.12)
@@ -63,8 +74,18 @@ def main():
         _, out = forward(model, features(text, vocabulary))
         correct += LABELS[max(range(len(LABELS)), key=out["loanStatus"].__getitem__)] == label
     model["evaluation"] = {"synthetic_held_out_event_accuracy": round(correct / len(test), 3), "examples": len(test)}
-    (ROOT / "loan-model.json").write_text(json.dumps(model, separators=(",", ":")))
+    (ROOT / "loan-model.json").write_text(json.dumps(rounded(model), separators=(",", ":")))
     print(model["evaluation"])
+
+
+def rounded(value):
+    if isinstance(value, float):
+        return round(value, 5)
+    if isinstance(value, list):
+        return [rounded(item) for item in value]
+    if isinstance(value, dict):
+        return {key: rounded(item) for key, item in value.items()}
+    return value
 
 
 if __name__ == "__main__":

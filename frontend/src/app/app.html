@@ -63,7 +63,7 @@
             <label>Funding status<select name="loanStatus" [(ngModel)]="registrationModel.loanStatus" required><option value="" disabled>Select funding type</option><option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
             <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
             <label>Password <span class="field-hint">At least 8 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-            <p class="privacy-note">Residence and funding status are self-declared. Funding status is optional and is used to match notices.</p>
+            <p class="privacy-note">Residence and funding status are self-declared. They are used to match notices to your profile.</p>
             <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
           </form>
         }
@@ -179,7 +179,7 @@
             <div class="example-caption"><p>Open to all students</p><small>No restrictions selected</small></div>
             <div class="example-content"><h3>Audience: All students</h3><p class="example-note">Department, programme, residence, gender and funding status do not limit this notice.</p></div>
           </article>
-          <p class="ai-note"><strong>AI support:</strong> The planned model will suggest audience fields from notice text. Staff review the suggestions; backend rules decide delivery.</p>
+          <p class="ai-note"><strong>AI support:</strong> A neural model suggests audience fields from the notice text. Staff review every suggestion; backend rules decide delivery.</p>
         </section>
       </div>
     }

@@ -1,5 +1,14 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Mention-based neural suggestions
+
+- Reviewed Claude's new training harness and completed the full run with 24,000 synthetic notices, 14 epochs and two networks trained in parallel. The resulting version 2 weights are in `ml-service/audience-model.json`.
+- The mention network scores department and study-group mentions in context. The sentence network scores residence and funding language. The service can withhold conflicting suggestions and returns short excerpts for staff review. Gender remains a manual choice.
+- Connected version 2 to the local prediction endpoint and staff review screen. The backend still validates labels and staff permissions, and the feed uses the approved audience restrictions. No student records are used for training.
+- Compared both engines on the development, demo and legacy sets. On 101 development notices, 17 legacy notices had at least one wrong or invented suggestion, compared with 4 for version 2. On 28 demo notices both had zero, although version 2 missed four study-group suggestions. On 32 legacy notices both had one notice with a false suggestion. The reserved holdout was left unopened.
+- The development examples were used during model development, so these results do not measure independent real-world accuracy. Some incidental mentions still trigger false suggestions. Staff must review every field before publishing. Collect consented and independently reviewed campus examples for a later evaluation.
+- Python unit tests, the Angular production build and backend tests against a temporary MySQL database passed. A temporary neural-service instance returned the expected response shape and rejected an invalid request.
+
 **Updated:** 15 December 2026
 
 **Target presentation/completion date:** 11 January 2027
@@ -8,7 +17,15 @@
 
 **UI design direction:** See [`UI_DESIGN_DIRECTION.md`](UI_DESIGN_DIRECTION.md) for the inspiration review, source links, visual rules, anti-vibe-coded checklist, and application plan.
 
-## 15 December · Funding and gender choices
+## 15 December · Review pass: feed paging, error messages, session expiry, model quality
+
+- **Fixed feed paging.** The feed ordered by `published_at` (one-second precision) alone, so notices published in the same second could be duplicated or skipped across pages. It now orders by `published_at desc, id desc`. Reproduced with an independent oracle before the fix and re-verified after. Eligibility rules are unchanged. New `FeedPaginationTests`.
+- **Clearer errors.** Validation failures now name the field ("Password must be 8 to 72 characters.") instead of "Invalid request content." A disabled student with a live token now gets 401 instead of 500.
+- **Session expiry.** An expired or rejected token now returns the user to sign-in with an explanation, and public routes (login, register, metadata) no longer carry a stale token.
+- **Wording.** Removed "funding is optional" and "the model is planned", readable audience labels in the staff list, and the publish confirmation now states the audience (with an explicit all-students warning).
+- **Neural model retrained** with a shared background corpus (neutral notices, incidental mentions, multi-audience text). On 32 hand-written realistic notices, wrong suggestions fell from 16 to 1 and residence precision from 0.31 to 1.00, with residence recall 1.00 to 0.75 (it abstains more). The set is small and written by the assistant, so the numbers are indicative. See `ml-service/evaluate.py` and `CLAUDE_HANDOFF.md`.
+- No migration, no new dependency, no visual change. Not committed. Gender remains a manual choice. The UI changes were checked by production build only.
+
 
 - Updated registration and profile forms to offer Male and Female for gender, and Private, HESLB loan and Government sponsored for funding. Both fields are required for new registrations and profile saves.
 - Staff targeting offers the same values, with unrestricted audience options for notices intended for everyone. The funding neural classifier was retrained for the three new categories.

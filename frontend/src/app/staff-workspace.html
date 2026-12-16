@@ -30,12 +30,19 @@
             <button class="secondary-button" type="button" [disabled]="suggesting() || !form.title.trim() || !form.body.trim()" (click)="requestSuggestions()">{{ suggesting() ? 'Analyzing…' : 'Suggest audience with AI' }}</button>
             <p class="hint">The model reads the title and content. Review its suggestions before applying them. Scores are not guarantees of accuracy.</p>
             @if (suggestions(); as suggestion) {
+              @for (note of suggestion.notes || []; track $index) {
+                <p class="hint">{{ note }}</p>
+              }
               @if (suggestion.department || suggestion.studyTarget || suggestion.residence || suggestion.loanStatus) {
                 <ul>
-                  @if (suggestion.department) { <li>Department · {{ suggestion.department.code }} ({{ percent(suggestion.department.confidence) }})</li> }
-                  @if (suggestion.studyTarget) { <li>Study group · {{ studySuggestionLabel(suggestion.studyTarget.value) }} ({{ percent(suggestion.studyTarget.confidence) }})</li> }
-                  @if (suggestion.loanStatus) { <li>Funding · {{ loanLabel(suggestion.loanStatus.value) }} ({{ percent(suggestion.loanStatus.confidence) }})</li> }
-                  @if (suggestion.residence) { <li>Residence · {{ suggestion.residence.value === 'HOSTEL' ? 'College hostel' : 'Outside hostel' }} ({{ percent(suggestion.residence.confidence) }})</li> }
+                  @if (suggestion.department) { <li>Department · {{ suggestion.department.code }} ({{ percent(suggestion.department.confidence) }})
+                    @if (suggestion.department.evidence) { <small class="hint"> “{{ suggestion.department.evidence }}”</small> }</li> }
+                  @if (suggestion.studyTarget) { <li>Study group · {{ studySuggestionLabel(suggestion.studyTarget.value) }} ({{ percent(suggestion.studyTarget.confidence) }})
+                    @if (suggestion.studyTarget.evidence) { <small class="hint"> “{{ suggestion.studyTarget.evidence }}”</small> }</li> }
+                  @if (suggestion.loanStatus) { <li>Funding · {{ loanLabel(suggestion.loanStatus.value) }} ({{ percent(suggestion.loanStatus.confidence) }})
+                    @if (suggestion.loanStatus.evidence) { <small class="hint"> “{{ suggestion.loanStatus.evidence }}”</small> }</li> }
+                  @if (suggestion.residence) { <li>Residence · {{ suggestion.residence.value === 'HOSTEL' ? 'College hostel' : 'Outside hostel' }} ({{ percent(suggestion.residence.confidence) }})
+                    @if (suggestion.residence.evidence) { <small class="hint"> “{{ suggestion.residence.evidence }}”</small> }</li> }
                 </ul>
                 <button class="secondary-button" type="button" (click)="applySuggestions()">Apply suggested fields</button>
               }
@@ -81,7 +88,7 @@
               @if (notice.status !== 'ARCHIVED') { <button class="secondary-button" type="button" (click)="pending.set({id: notice.id, action: 'archive'})">Archive</button> }
             </div>
             @if (pending()?.id === notice.id) {
-              <div class="confirmation" role="status"><p>{{ pending()?.action === 'publish' ? 'Publish this saved draft to the audience shown above?' : 'Archive this notice? It will no longer appear in student feeds.' }}</p>
+              <div class="confirmation" role="status"><p>{{ confirmText(notice, pending()!.action) }}</p>
                 <div class="form-actions"><button class="primary-button" type="button" [disabled]="busy()" (click)="act()">Confirm</button><button class="secondary-button" type="button" (click)="pending.set(null)">Cancel</button></div>
               </div>
             }
