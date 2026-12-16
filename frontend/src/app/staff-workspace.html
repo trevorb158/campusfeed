@@ -1,9 +1,14 @@
 <div class="workspace">
   <header class="workspace-header">
     <div class="brand"><span class="brand-mark"><img src="atclogo.svg" alt="Arusha Technical College"></span><span>CampusFeed<small>Staff Portal</small></span></div>
-    <div class="staff-identity"><span>{{ account().fullName }}<small>{{ account().role.replace('_', ' ') }}</small></span><button type="button" class="secondary-button" (click)="signOut.emit()">Sign out</button></div>
+    <div class="staff-identity"><span>{{ account().fullName }}<small>{{ account().role.replace('_', ' ') }}</small></span>
+      <button type="button" class="secondary-button" (click)="evaluationOpen.set(!evaluationOpen())">{{ evaluationOpen() ? 'Notice workspace' : 'AI evaluation' }}</button>
+      <button type="button" class="secondary-button" (click)="signOut.emit()">Sign out</button></div>
   </header>
   <main>
+    @if (evaluationOpen()) {
+      <app-ai-evaluation />
+    } @else {
     <div class="workspace-heading"><p class="eyebrow">Staff workspace</p><h1>Publish campus notices</h1><p>Prepare a draft, review its audience, then publish it to eligible students.</p></div>
     <div class="workspace-grid">
       <section id="notice-editor" class="panel editor">
@@ -96,5 +101,6 @@
         } @empty { @if (!loading()) { <p class="empty">No notices yet. Save your first draft using the form.</p> } }
       </section>
     </div>
+    }
   </main>
 </div>

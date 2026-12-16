@@ -1,0 +1,249 @@
+{
+  "modelVersion": 2,
+  "training": {
+    "notices": 24000,
+    "seed": 2026,
+    "epochs": 14
+  },
+  "fingerprints": {
+    "audience": "cb7c568733b7d3f162227a9c019b9616e42f11c0aee096f9c8dc6877f8119f64",
+    "legacy": "3627b6d1f46dab429e61f1cfccba2d6e020824a025942e5e8e1a624e8c596ad2",
+    "evaluation": "4296e046595ce1abfe55a08dedd7796a3381f5446de63f891dab129c870803c6"
+  },
+  "results": {
+    "legacy/dev": {
+      "notices": 101,
+      "exact": 75,
+      "harmful": 17,
+      "fields": {
+        "department": {
+          "targets": 17,
+          "suggested": 19,
+          "correct": 12,
+          "wrong": 0,
+          "invented": 7,
+          "missed": 5
+        },
+        "studyTarget": {
+          "targets": 17,
+          "suggested": 19,
+          "correct": 16,
+          "wrong": 0,
+          "invented": 3,
+          "missed": 1
+        },
+        "residence": {
+          "targets": 13,
+          "suggested": 12,
+          "correct": 8,
+          "wrong": 1,
+          "invented": 3,
+          "missed": 4
+        },
+        "loanStatus": {
+          "targets": 8,
+          "suggested": 10,
+          "correct": 7,
+          "wrong": 0,
+          "invented": 3,
+          "missed": 1
+        }
+      }
+    },
+    "legacy/demo": {
+      "notices": 28,
+      "exact": 28,
+      "harmful": 0,
+      "fields": {
+        "department": {
+          "targets": 13,
+          "suggested": 13,
+          "correct": 13,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "studyTarget": {
+          "targets": 14,
+          "suggested": 14,
+          "correct": 14,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "residence": {
+          "targets": 4,
+          "suggested": 4,
+          "correct": 4,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "loanStatus": {
+          "targets": 4,
+          "suggested": 4,
+          "correct": 4,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        }
+      }
+    },
+    "legacy/legacy": {
+      "notices": 32,
+      "exact": 30,
+      "harmful": 1,
+      "fields": {
+        "department": {
+          "targets": 7,
+          "suggested": 8,
+          "correct": 7,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 0
+        },
+        "studyTarget": {
+          "targets": 11,
+          "suggested": 11,
+          "correct": 11,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "residence": {
+          "targets": 4,
+          "suggested": 3,
+          "correct": 3,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 1
+        },
+        "loanStatus": {
+          "targets": 3,
+          "suggested": 3,
+          "correct": 3,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        }
+      }
+    },
+    "audience/dev": {
+      "notices": 101,
+      "exact": 94,
+      "harmful": 4,
+      "fields": {
+        "department": {
+          "targets": 17,
+          "suggested": 18,
+          "correct": 17,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 0
+        },
+        "studyTarget": {
+          "targets": 17,
+          "suggested": 18,
+          "correct": 17,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 0
+        },
+        "residence": {
+          "targets": 13,
+          "suggested": 12,
+          "correct": 10,
+          "wrong": 0,
+          "invented": 2,
+          "missed": 3
+        },
+        "loanStatus": {
+          "targets": 8,
+          "suggested": 8,
+          "correct": 8,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        }
+      }
+    },
+    "audience/demo": {
+      "notices": 28,
+      "exact": 24,
+      "harmful": 0,
+      "fields": {
+        "department": {
+          "targets": 13,
+          "suggested": 13,
+          "correct": 13,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "studyTarget": {
+          "targets": 14,
+          "suggested": 10,
+          "correct": 10,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 4
+        },
+        "residence": {
+          "targets": 4,
+          "suggested": 4,
+          "correct": 4,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "loanStatus": {
+          "targets": 4,
+          "suggested": 4,
+          "correct": 4,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        }
+      }
+    },
+    "audience/legacy": {
+      "notices": 32,
+      "exact": 31,
+      "harmful": 1,
+      "fields": {
+        "department": {
+          "targets": 7,
+          "suggested": 8,
+          "correct": 7,
+          "wrong": 0,
+          "invented": 1,
+          "missed": 0
+        },
+        "studyTarget": {
+          "targets": 11,
+          "suggested": 11,
+          "correct": 11,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "residence": {
+          "targets": 4,
+          "suggested": 4,
+          "correct": 4,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        },
+        "loanStatus": {
+          "targets": 3,
+          "suggested": 3,
+          "correct": 3,
+          "wrong": 0,
+          "invented": 0,
+          "missed": 0
+        }
+      }
+    }
+  }
+}

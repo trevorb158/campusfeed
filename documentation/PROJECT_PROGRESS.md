@@ -1,5 +1,22 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Staff AI evaluation dashboard
+
+- Added a staff-only AI evaluation screen with development, demo and legacy dataset selection. It compares exact matches and notices with false suggestions, and shows precision, recall, wrong, invented and missed suggestions for each audience field.
+- Added `GET /api/staff/ai-evaluation`. The API checks the current enabled account and staff role and returns aggregate results only.
+- The export script evaluates the current saved models on the three permitted sets, records fingerprints of the model and evaluation inputs, and writes `backend/src/main/resources/ai-evaluation.json`. The reserved holdout stays unopened.
+- Regenerate the summary after changing weights, inference code or evaluation examples, then rebuild or restart the backend. The dashboard displays the saved report and does not run training or evaluation on a request.
+- Verified staff access for all three staff roles, 401 for unauthenticated access and 403 for students using a temporary database. Checked the screen at phone, tablet and desktop widths.
+- Results remain based on small hand-written sets. The development set was used during model development. An independently reviewed, consented set of real college notices is still needed.
+
+Regenerate and test from the project root
+
+```bash
+python3 scripts/export-ai-evaluation.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 -m unittest discover -s ml-service -p 'test_*.py'
+```
+
 ## 16 December · Mention-based neural suggestions
 
 - Reviewed Claude's new training harness and completed the full run with 24,000 synthetic notices, 14 epochs and two networks trained in parallel. The resulting version 2 weights are in `ml-service/audience-model.json`.

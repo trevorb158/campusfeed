@@ -1,0 +1,65 @@
+<section class="evaluation" aria-labelledby="evaluation-title">
+  <header>
+    <h1 id="evaluation-title">AI evaluation</h1>
+    <p>Compare audience suggestions across the previous and current models.</p>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Loading evaluation results…</p>
+  } @else if (error()) {
+    <div class="message" role="alert">
+      <p>Evaluation results could not be loaded.</p>
+      <button type="button" class="secondary-button" (click)="load()">Try again</button>
+    </div>
+  } @else if (summary(); as data) {
+    <p class="training">Model version {{ data.modelVersion }} · {{ data.training.notices | number }} synthetic training notices · {{ data.training.epochs }} epochs</p>
+    <label class="dataset">Evaluation set
+      <select [value]="dataset()" (change)="selectDataset($event)">
+        @for (item of datasets; track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+      </select>
+    </label>
+    <p class="description">{{ description() }}</p>
+
+    @if (result('legacy'); as previous) {
+      @if (result('audience'); as current) {
+        <section class="section" aria-labelledby="comparison-title">
+          <h2 id="comparison-title">Model comparison</h2>
+          <table>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Previous</th><th scope="col">Current</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Notices evaluated</th><td>{{ previous.notices }}</td><td>{{ current.notices }}</td></tr>
+              <tr><th scope="row">Exact matches</th><td>{{ previous.exact }} / {{ previous.notices }}</td><td>{{ current.exact }} / {{ current.notices }}</td></tr>
+              <tr><th scope="row">Notices with false suggestions</th><td>{{ previous.harmful }}</td><td>{{ current.harmful }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="section" aria-labelledby="fields-title">
+          <h2 id="fields-title">Current model by audience field</h2>
+          <div class="field-list">
+            @for (field of fields; track field.id) {
+              @if (current.fields[field.id]; as counts) {
+                <article class="field">
+                  <h3>{{ field.label }}</h3>
+                  <div class="rates">
+                    <div><span>Precision</span><strong>{{ percent(counts.correct, counts.suggested) }}</strong>
+                      <progress max="100" [value]="rate(counts.correct, counts.suggested)" [attr.aria-label]="field.label + ' precision'"></progress></div>
+                    <div><span>Recall</span><strong>{{ percent(counts.correct, counts.targets) }}</strong>
+                      <progress max="100" [value]="rate(counts.correct, counts.targets)" [attr.aria-label]="field.label + ' recall'"></progress></div>
+                  </div>
+                  <p>{{ counts.correct }} correct · {{ counts.wrong }} wrong · {{ counts.invented }} invented · {{ counts.missed }} missed</p>
+                </article>
+              }
+            }
+          </div>
+        </section>
+      }
+    }
+    <aside class="section explanation">
+      <h2>Reading the results</h2>
+      <p>Precision is the share of suggestions that are correct. Recall is the share of intended targets found. An em dash means there were no examples for that measure.</p>
+      <p>A wrong suggestion names a different target. An invented suggestion adds a restriction where none was intended. A missed target is left for staff to select manually.</p>
+      <p>These small, hand-written sets do not establish accuracy on real college notices. Staff must review suggestions before publishing.</p>
+    </aside>
+  }
+</section>

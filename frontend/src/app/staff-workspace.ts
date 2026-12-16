@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, input, output, signal } from '@angular/core';
 import { NoticePhoto } from './notice-photo';
+import { AiEvaluation } from './ai-evaluation';
 import { FormsModule } from '@angular/forms';
 
 interface StaffAccount { fullName: string; role: string; departmentId: number | null; departmentName: string | null; }
@@ -26,7 +27,7 @@ interface NoticeForm {
 
 @Component({
   selector: 'app-staff-workspace',
-  imports: [FormsModule, NoticePhoto],
+  imports: [FormsModule, NoticePhoto, AiEvaluation],
   templateUrl: './staff-workspace.html',
   styleUrl: './staff-workspace.css',
 })
@@ -37,6 +38,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   readonly departments = input.required<Department[]>();
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
+  protected readonly evaluationOpen = signal(false);
 
   protected readonly photoFile = signal<File | null>(null);
   protected readonly photoPreview = signal('');

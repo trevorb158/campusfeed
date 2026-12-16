@@ -37,6 +37,10 @@ To experiment without replacing the deployed weights, use `--output /tmp/campusf
 
 The older `model.json` and `loan-model.json` and their trainers remain available for baseline comparisons. They are not used by the current inference endpoint.
 
+To refresh the staff dashboard after changing models or evaluation examples, run
+`python3 scripts/export-ai-evaluation.py` from the project root and restart the backend.
+The script evaluates only development, demo and legacy sets and exports aggregate metrics.
+
 ## Study for the mentor review
 
 - [3Blue1Brown neural networks](https://www.3blue1brown.com/neural-networks) explains layers and weights.
