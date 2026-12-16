@@ -1,6 +1,6 @@
 # CampusFeed
 
-AI-assisted college news portal. Staff approve AI-suggested audiences; the backend delivers each published post only to students whose profiles match the approved audience.
+AI-assisted college announcement portal. The backend delivers each published announcement only to students whose profiles match its audience.
 
 ## Current phase
 
@@ -39,15 +39,16 @@ Flyway creates the reference tables and inserts roles, departments, and study le
 
 The backend allows `http://localhost:4200` and `http://127.0.0.1:4200` by default. Set `FRONTEND_ORIGINS` to a comma-separated allowlist when serving the frontend from different origins.
 
-### Student account API
+### Sign-in and student management
 
-- `POST /api/auth/register` creates a student account only; public registration cannot choose a staff role.
-- `POST /api/auth/login` returns a short-lived JWT bearer token.
+- `POST /api/auth/login` accepts `identifier` and `password` and returns a short-lived JWT bearer token. Students use their admission number and staff use their username. Existing email sign-ins remain supported.
 - `GET /api/auth/me` returns the authenticated account summary.
 - `GET /api/students/me/profile` reads the profile belonging to the token's student.
-- `PUT /api/students/me/profile` updates that student's profile. The server gets the account ID from the signed token, not from the request body.
+- `GET /api/staff/students` lists students in the signed-in HOD's department. `POST /api/staff/students` creates a student with an initial password, and `PUT /api/staff/students/{id}` updates a student in that department. Profile edits cannot change passwords.
 
-Passwords are stored with Spring Security's delegating password encoder (bcrypt by default). Student residence is self-declared in this version and is marked that way in the profile response. Send the login token on protected requests as `Authorization: Bearer <accessToken>`.
+Students can view their profiles. Only the department's `DEPT_ADMIN` account can create or update its students through **Staff workspace → Department students**. Existing profiles are marked as awaiting HOD review until saved. Public registration and student self-editing are disabled. Passwords use Spring Security's delegating encoder. Send the login token on protected requests as `Authorization: Bearer <accessToken>`.
+
+Flyway V8 adds staff usernames. Existing non-seed staff receive `staff` followed by their account ID. A database administrator can assign a unique username to each staff account. Restart the backend to apply the migration.
 
 If you already had a `.env` file before JWT support was added, add a fresh 32-byte base64 secret before starting the backend:
 
@@ -67,19 +68,19 @@ After starting MySQL and the backend once so Flyway has applied the migrations, 
 
 The script creates nine local demo accounts. Every seeded account uses `password`. Existing accounts with a matching email or registration number are left unchanged. The script connects to the CampusFeed MySQL container and can be run again safely.
 
-| Email | Role or profile |
+| Sign-in identifier | Role or profile |
 | --- | --- |
-| `ict.l4.hostel@campusfeed.test` | ICT, Level 4, hostel |
-| `ict.l4.outside@campusfeed.test` | ICT, Level 4, outside hostel |
-| `ict.l5.hostel@campusfeed.test` | ICT, Level 5, hostel |
-| `business.l4.hostel@campusfeed.test` | Business, Level 4, hostel |
-| `ict.degree@campusfeed.test` | ICT, degree, outside hostel |
-| `electrical.veta@campusfeed.test` | Electrical Engineering, VETA, hostel |
-| `ict.staff@campusfeed.test` | Department admin, ICT |
-| `unit.staff@campusfeed.test` | Unit admin |
-| `super.admin@campusfeed.test` | Super admin |
+| `CF-ICT-L4-H` | ICT, Level 4, hostel |
+| `CF-ICT-L4-N` | ICT, Level 4, outside hostel |
+| `CF-ICT-L5-H` | ICT, Level 5, hostel |
+| `CF-BUS-L4-H` | Business, Level 4, hostel |
+| `CF-ICT-L71` | ICT, degree, outside hostel |
+| `CF-EE-VETA` | Electrical Engineering, VETA, hostel |
+| `ICTHOD` | Department admin, ICT |
+| `Dean` | Unit admin |
+| `registrar` | Super admin |
 
-Choose Student or Staff in the portal selector and sign in with the corresponding account. Staff can now save drafts, review their audience, publish, and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can currently publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
+Sign in with the identifier and password. Staff can save drafts, publish and archive their own notices. Department admins must target their assigned department. Unit admins and super admins can publish across the college. The shared password is for local demonstrations only. Do not seed these accounts in a public deployment.
 
 ### Run neural audience suggestions
 
@@ -93,7 +94,7 @@ Enter a notice title and content, then select **Suggest audience with AI**. Revi
 
 ### Funding audience
 
-Students select Private, HESLB loan or Government sponsored in their profile, and Male or Female for gender. Staff can target these values or leave each field unrestricted. The AI can suggest a funding type from notice text. The backend applies the saved profile value when filtering notices and photos. Funding is student-declared and has not been verified. Older values remain in existing records until explicitly updated.
+HODs record Private, HESLB loan or Government sponsored, and Male or Female for gender. Staff can target these values or leave each field unrestricted. The AI can suggest a funding type from announcement text. The backend applies the saved profile value when filtering announcements and photos. Older values remain until reviewed by the HOD.
 
 ### Notice photos and a larger sample feed
 

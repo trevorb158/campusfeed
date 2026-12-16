@@ -1,0 +1,45 @@
+<section class="students">
+  <header><div><h1>Department students</h1><p>{{ departmentName() }}</p></div>
+    @if (!showForm()) { <button class="primary-button" type="button" (click)="create()">Add student</button> }
+  </header>
+  @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+  @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
+  @if (showForm()) {
+    <div class="student-form">
+      <h2>{{ editing() === null ? 'Add student' : 'Review student details' }}</h2>
+      <form (ngSubmit)="save()" #studentForm="ngForm">
+        <label>Full name<input name="fullName" [(ngModel)]="form.fullName" maxlength="120" required></label>
+        <label>Admission number<input name="registrationNumber" [(ngModel)]="form.registrationNumber" maxlength="40" required></label>
+        <label>Email address (optional)<input type="email" name="email" [(ngModel)]="form.email" maxlength="254"></label>
+        <label>Study level<select name="levelCode" [(ngModel)]="form.levelCode" required>
+          <option value="" disabled>Choose level</option>
+          @for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }
+        </select></label>
+        <label>Gender<select name="gender" [(ngModel)]="form.gender" required><option value="" disabled>Choose gender</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select></label>
+        <label>Residence<select name="residence" [(ngModel)]="form.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
+        <label>Funding<select name="loanStatus" [(ngModel)]="form.loanStatus" required><option value="" disabled>Choose funding</option><option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
+        @if (editing() === null) {
+          <label>Initial password<input type="password" name="initialPassword" [(ngModel)]="form.initialPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        }
+        <div class="actions"><button class="primary-button" type="submit" [disabled]="busy() || studentForm.invalid">Save details</button>
+          <button class="secondary-button" type="button" (click)="cancel()">Cancel</button></div>
+      </form>
+    </div>
+  } @else {
+    @if (busy()) { <p role="status">Loading students…</p> }
+    @for (student of students(); track student.id) {
+      <article class="student-row">
+        <div><strong>{{ student.fullName }}</strong><p>{{ student.registrationNumber }} · {{ student.levelDisplayName }}</p>
+          @if (student.residenceIsStudentDeclared) { <small>Awaiting HOD review</small> }</div>
+        <button class="secondary-button" type="button" (click)="edit(student)">Review</button>
+      </article>
+    } @empty { @if (!busy()) { <p>No students in this department yet.</p> } }
+    @if (totalPages() > 1) {
+      <div class="actions">
+        <button class="secondary-button" type="button" [disabled]="busy() || page() === 0" (click)="load(page() - 1)">Previous</button>
+        <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+        <button class="secondary-button" type="button" [disabled]="busy() || page() + 1 >= totalPages()" (click)="load(page() + 1)">Next</button>
+      </div>
+    }
+  }
+</section>

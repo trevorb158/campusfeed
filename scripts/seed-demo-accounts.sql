@@ -54,3 +54,6 @@ UPDATE users SET loan_status = 'GOVERNMENT_SPONSORED' WHERE email = 'ict.l5.host
 -- Issuing office labels for these local demonstration accounts.
 UPDATE users SET office_name = 'Registrar' WHERE email = 'super.admin@campusfeed.test' AND office_name IS NULL;
 UPDATE users SET office_name = 'College services' WHERE email = 'unit.staff@campusfeed.test' AND office_name IS NULL;
+UPDATE users SET username = 'ICTHOD' WHERE email = 'ict.staff@campusfeed.test' AND username IS NULL;
+UPDATE users SET username = 'Dean' WHERE email = 'unit.staff@campusfeed.test' AND username IS NULL;
+UPDATE users SET username = 'registrar' WHERE email = 'super.admin@campusfeed.test' AND username IS NULL;

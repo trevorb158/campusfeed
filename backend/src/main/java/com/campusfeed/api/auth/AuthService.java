@@ -1,12 +1,7 @@
 package com.campusfeed.api.auth;
 
-import com.campusfeed.api.domain.Department;
-import com.campusfeed.api.domain.Gender;
-import com.campusfeed.api.domain.ResidenceStatus;
-import com.campusfeed.api.domain.StudyLevel;
+import com.campusfeed.api.domain.AccountRole;
 import com.campusfeed.api.domain.UserAccount;
-import com.campusfeed.api.repository.DepartmentRepository;
-import com.campusfeed.api.repository.StudyLevelRepository;
 import com.campusfeed.api.repository.UserAccountRepository;
 import java.time.Duration;
 import java.time.Instant;
@@ -14,7 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -30,8 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthService {
 
     private final UserAccountRepository userAccountRepository;
-    private final DepartmentRepository departmentRepository;
-    private final StudyLevelRepository studyLevelRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
     private final String issuer;
@@ -39,66 +31,39 @@ public class AuthService {
 
     public AuthService(
             UserAccountRepository userAccountRepository,
-            DepartmentRepository departmentRepository,
-            StudyLevelRepository studyLevelRepository,
             PasswordEncoder passwordEncoder,
             JwtEncoder jwtEncoder,
             @Value("${campusfeed.jwt.issuer}") String issuer,
             @Value("${campusfeed.jwt.access-token-minutes}") long tokenLifetimeMinutes) {
         this.userAccountRepository = userAccountRepository;
-        this.departmentRepository = departmentRepository;
-        this.studyLevelRepository = studyLevelRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtEncoder = jwtEncoder;
         this.issuer = issuer;
         this.tokenLifetime = Duration.ofMinutes(tokenLifetimeMinutes);
     }
 
-    @Transactional
-    public AccountResponse registerStudent(RegistrationRequest request) {
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is too long when encoded");
-        }
-        com.campusfeed.api.domain.AudienceChoices.validate(request.gender(), request.loanStatus(), true);
-        String email = normalizeEmail(request.email());
-        String registrationNumber = request.registrationNumber().trim().toUpperCase(Locale.ROOT);
-        if (userAccountRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
-        }
-        if (userAccountRepository.existsByRegistrationNumber(registrationNumber)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This registration number is already in use");
-        }
-
-        Department department = departmentRepository.findById(request.departmentId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown department"));
-        StudyLevel level = studyLevelRepository.findByCode(request.levelCode().trim().toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown study level"));
-        UserAccount student = UserAccount.registerStudent(
-                email,
-                passwordEncoder.encode(request.password()),
-                request.fullName().trim(),
-                registrationNumber,
-                department,
-                level,
-                request.gender(),
-                request.residence(), request.loanStatus());
-        try {
-            return AccountResponse.from(userAccountRepository.save(student));
-        } catch (DataIntegrityViolationException exception) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The email or registration number is already in use");
-        }
-    }
-
     @Transactional(readOnly = true)
     public AuthTokenResponse login(LoginRequest request) {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid sign-in details");
         }
-        String email = normalizeEmail(request.email());
-        UserAccount account = userAccountRepository.findByEmail(email)
+        String identifier = request.identifier().trim();
+        java.util.Optional<UserAccount> match;
+        if (identifier.contains("@")) {
+            // Keep email sign-in for existing integrations and local accounts.
+            match = userAccountRepository.findByEmail(normalizeEmail(identifier));
+        } else {
+            var student = userAccountRepository.findByRegistrationNumberIgnoreCase(identifier)
+                    .filter(user -> user.getRole() == AccountRole.STUDENT);
+            var staff = userAccountRepository.findByUsernameIgnoreCase(identifier)
+                    .filter(user -> user.getRole() != AccountRole.STUDENT);
+            match = student.isPresent() && staff.isPresent() ? java.util.Optional.empty()
+                    : student.isPresent() ? student : staff;
+        }
+        UserAccount account = match
                 .filter(UserAccount::isEnabled)
                 .filter(user -> passwordEncoder.matches(request.password(), user.getPasswordHash()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid sign-in details"));
 
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(tokenLifetime);

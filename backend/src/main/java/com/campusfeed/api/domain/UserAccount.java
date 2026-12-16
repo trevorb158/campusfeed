@@ -20,7 +20,7 @@ public class UserAccount {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(unique = true, length = 254)
     private String email;
 
     @Column(name = "password_hash", nullable = false, length = 100)
@@ -31,6 +31,12 @@ public class UserAccount {
 
     @Column(name = "office_name", length = 120)
     private String officeName;
+
+    @Column(length = 80, unique = true)
+    private String username;
+
+    @Column(name = "profile_reviewed", nullable = false)
+    private boolean profileReviewed;
 
     @Column(name = "registration_number", unique = true, length = 40)
     private String registrationNumber;
@@ -101,11 +107,22 @@ public class UserAccount {
         this.loanStatus = loanStatus == null ? LoanStatus.UNDISCLOSED : loanStatus;
     }
 
+    public void reviewStudentProfile(String email, String registrationNumber, String fullName,
+                                     Department department, StudyLevel level, Gender gender,
+                                     ResidenceStatus residence, LoanStatus loanStatus) {
+        updateStudentProfile(fullName, department, level, gender, residence, loanStatus);
+        this.email = email;
+        this.registrationNumber = registrationNumber;
+        this.profileReviewed = true;
+    }
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }
     public String getOfficeName() { return officeName; }
+    public String getUsername() { return username; }
+    public boolean isProfileReviewed() { return profileReviewed; }
     public String getRegistrationNumber() { return registrationNumber; }
     public AccountRole getRole() { return role; }
     public Department getDepartment() { return department; }

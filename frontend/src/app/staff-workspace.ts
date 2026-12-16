@@ -4,6 +4,7 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inje
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { NoticePhoto } from './notice-photo';
 import { AiEvaluation } from './ai-evaluation';
+import { HodStudents } from './hod-students';
 import { FormsModule } from '@angular/forms';
 
 interface StaffAccount { fullName: string; role: string; departmentId: number | null; departmentName: string | null; }
@@ -30,7 +31,7 @@ interface NoticeForm {
 
 @Component({
   selector: 'app-staff-workspace',
-  imports: [FormsModule, DatePipe, TitleCasePipe, NoticePhoto, AiEvaluation],
+  imports: [FormsModule, DatePipe, TitleCasePipe, NoticePhoto, AiEvaluation, HodStudents],
   templateUrl: './staff-workspace.html',
   styleUrl: './staff-workspace.css',
 })
@@ -41,7 +42,7 @@ export class StaffWorkspace implements OnInit, OnDestroy {
   readonly departments = input.required<Department[]>();
   readonly levels = input.required<Level[]>();
   readonly signOut = output<void>();
-  protected readonly page = signal<'new' | 'notices' | 'evaluation'>('new');
+  protected readonly page = signal<'new' | 'notices' | 'evaluation' | 'students'>('new');
   protected readonly automatic = signal(true);
   protected readonly reviewRequired = signal(false);
   protected readonly reviewed = signal(false);
@@ -70,10 +71,11 @@ export class StaffWorkspace implements OnInit, OnDestroy {
     const route = window.location.hash;
     if (route === '#/staff/notices') this.page.set('notices');
     else if (route === '#/staff/evaluation') this.page.set('evaluation');
+    else if (route === '#/staff/students' && this.account().role === 'DEPT_ADMIN') this.page.set('students');
     else this.page.set('new');
   }
 
-  protected navigate(page: 'new' | 'notices' | 'evaluation'): void {
+  protected navigate(page: 'new' | 'notices' | 'evaluation' | 'students'): void {
     this.page.set(page);
     window.location.hash = '/staff/' + page;
     window.scrollTo({ top: 0, behavior: 'instant' });

@@ -7,12 +7,17 @@
     <button type="button" [class.selected]="page() === 'new'" (click)="navigate('new')">New announcement</button>
     <button type="button" [class.selected]="page() === 'notices'" (click)="navigate('notices')">My announcements</button>
     <button type="button" [class.selected]="page() === 'evaluation'" (click)="navigate('evaluation')">AI evaluation</button>
+    @if (account().role === 'DEPT_ADMIN') {
+      <button type="button" [class.selected]="page() === 'students'" (click)="navigate('students')">Department students</button>
+    }
   </nav>
   <main>
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
     @if (message()) { <p class="alert" role="status">{{ message() }}</p> }
     @if (page() === 'evaluation') {
       <app-ai-evaluation />
+    } @else if (page() === 'students') {
+      <app-hod-students [levels]="levels()" [departmentName]="account().departmentName" />
     } @else if (page() === 'new') {
       <section id="notice-editor" class="panel editor">
 

@@ -9,7 +9,7 @@
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
 </svg>
 
-@if (view() === 'login' || view() === 'register') {
+@if (view() === 'login') {
   <div class="auth-page">
     <header class="auth-header">
       <a class="brand" href="#auth" (click)="open('login')">
@@ -29,32 +29,15 @@
         </section>
       </section>
       <section class="auth-card">
-        <h2>{{ view() === 'login' ? 'Sign in' : 'Create your student account' }}</h2>
-        <p class="card-subtitle">{{ view() === 'login' ? 'Use your campus account to continue.' : 'Enter your student details below.' }}</p>
+        <h2>Sign in</h2>
+        <p class="card-subtitle">Use your admission number or staff username to continue.</p>
         @if (formError()) { <div class="form-alert" role="alert">{{ formError() }}</div> }
-        @if (view() === 'login') {
-          <form class="account-form login-form" (ngSubmit)="signIn()">
-            <label>Email address <span class="input-wrap"><svg class="icon"><use href="#i-user"/></svg><input type="email" name="email" [(ngModel)]="loginModel.email" autocomplete="email" placeholder="Your campus email" required></span></label>
-            <label>Password <span class="input-wrap"><svg class="icon"><use href="#i-lock"/></svg><input [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button></span></label>
-            <button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign In' }}</button>
-          </form>
-          <p class="auth-footnote">New student? <button type="button" (click)="open('register')">Create an account</button></p>
-        } @else {
-          <form class="account-form" (ngSubmit)="register()">
-            <label>Full name<input type="text" name="fullName" [(ngModel)]="registrationModel.fullName" autocomplete="name" maxlength="120" required></label>
-            <label>Student email<input type="email" name="email" [(ngModel)]="registrationModel.email" autocomplete="email" maxlength="254" required></label>
-            <label>Registration number<input type="text" name="registrationNumber" [(ngModel)]="registrationModel.registrationNumber" autocomplete="off" maxlength="40" required></label>
-            <label>Department<select name="departmentId" [(ngModel)]="registrationModel.departmentId" required><option [ngValue]="null" disabled>Choose department</option>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
-            <label>Study level<select name="levelCode" [(ngModel)]="registrationModel.levelCode" required><option value="" disabled>Choose study level</option>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
-            <label>Gender<select name="gender" [(ngModel)]="registrationModel.gender" required><option value="" disabled>Select gender</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select></label>
-            <label>Funding status<select name="loanStatus" [(ngModel)]="registrationModel.loanStatus" required><option value="" disabled>Select funding type</option><option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
-            <label>Residence<select name="residence" [(ngModel)]="registrationModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
-            <label>Password <span class="field-hint">At least 8 characters</span><input type="password" name="password" [(ngModel)]="registrationModel.password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-            <p class="privacy-note">Residence and funding status are self-declared. They are used to match announcements to your profile.</p>
-            <button class="primary-button full-button" type="submit" [disabled]="busy() || loadingCatalog()">{{ busy() ? 'Creating account…' : 'Create account' }}</button>
-            <p class="auth-footnote">Already registered? <button type="button" (click)="open('login')">Sign in</button></p>
-          </form>
-        }
+        <form class="account-form login-form" (ngSubmit)="signIn()">
+          <label>Admission number or staff username <span class="input-wrap"><svg class="icon"><use href="#i-user"/></svg><input type="text" name="identifier" [(ngModel)]="loginModel.identifier" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ICTHOD or admission number" required></span></label>
+          <label>Password <span class="input-wrap"><svg class="icon"><use href="#i-lock"/></svg><input [type]="showPassword() ? 'text' : 'password'" name="password" [(ngModel)]="loginModel.password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button></span></label>
+          <button class="primary-button" type="submit" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
+        </form>
+        <p class="auth-footnote">For account access, contact your department HOD.</p>
       </section>
     </main>
   </div>
@@ -66,7 +49,7 @@
         <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg> Announcements</button>
         <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg> Saved</button>
         <button type="button" (click)="open('home')"><svg class="icon"><use href="#i-grid"/></svg> Campus directory</button>
-        <button type="button" (click)="editProfile()"><svg class="icon"><use href="#i-user"/></svg> Profile</button>
+        <button type="button" (click)="viewProfile()"><svg class="icon"><use href="#i-user"/></svg> Profile</button>
       </nav>
       <div class="side-account">
         <span class="avatar">{{ initials(profile()?.fullName ?? 'Student') }}</span>
@@ -77,7 +60,7 @@
     <main class="feed-column" id="feed">
       <div class="feed-heading"><h1>{{ filter() === 'SAVED' ? 'Saved announcements' : 'Announcements' }}</h1>
         @if (profile(); as student) {
-          <p>Showing announcements for {{ student.departmentCode }}, {{ student.levelDisplayName }}, {{ student.residence === 'HOSTEL' ? 'college hostel' : 'outside hostel' }} · <button type="button" class="inline-link" (click)="editProfile()">Edit</button></p>
+          <p>Showing announcements for {{ student.departmentCode }}, {{ student.levelDisplayName }}, {{ student.residence === 'HOSTEL' ? 'college hostel' : 'outside hostel' }} · <button type="button" class="inline-link" (click)="viewProfile()">Edit</button></p>
         }
       </div>
       <div class="feed-tools">
@@ -107,7 +90,7 @@
       <button type="button" [class.selected]="filter() !== 'SAVED'" (click)="openFeed()"><svg class="icon"><use href="#i-home"/></svg>Feed</button>
       <button type="button" [class.selected]="filter() === 'SAVED'" (click)="openFeed('SAVED')"><svg class="icon"><use href="#i-book"/></svg>Saved</button>
       <button type="button" (click)="open('home')"><svg class="icon"><use href="#i-grid"/></svg>Directory</button>
-      <button type="button" (click)="editProfile()"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+      <button type="button" (click)="viewProfile()"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
     </nav>
   </div>
 } @else if (view() === 'staff') {
@@ -145,22 +128,19 @@
     @if (view() === 'profile') {
       <section class="account-section">
         <h1>Student profile</h1>
-        <p class="intro">Your details determine which announcements appear in your feed.</p>
-        @if (formError()) { <div class="form-alert error" role="alert">{{ formError() }}</div> }
-        @if (formMessage()) { <div class="form-alert success" role="status">{{ formMessage() }}</div> }
+        <p class="intro">Your department HOD manages these details.</p>
+        @if (profileError()) { <p class="form-alert" role="alert">{{ profileError() }}</p> }
         @if (profile(); as student) {
-          <form class="account-form" (ngSubmit)="updateProfile()">
-            <label>Full name<input type="text" name="profileName" [(ngModel)]="profileModel.fullName" maxlength="120" required></label>
-            <label>Email address<input type="email" [value]="student.email" readonly></label>
-            <label>Registration number<input type="text" [value]="student.registrationNumber" readonly></label>
-            <label>Department<select name="profileDepartment" [(ngModel)]="profileModel.departmentId" required>@for (department of departments(); track department.id) { <option [ngValue]="department.id">{{ department.name }} ({{ department.code }})</option> }</select></label>
-            <label>Study level<select name="profileLevel" [(ngModel)]="profileModel.levelCode" required>@for (level of levels(); track level.code) { <option [value]="level.code">{{ level.displayName }}</option> }</select></label>
-            <label>Gender<select name="profileGender" [(ngModel)]="profileModel.gender" required><option value="" disabled>Select gender</option><option value="MALE">Male</option><option value="FEMALE">Female</option></select></label>
-            <label>Funding status<select name="profileLoanStatus" [(ngModel)]="profileModel.loanStatus" required><option value="" disabled>Select funding type</option><option value="PRIVATE">Private</option><option value="HESLB">HESLB loan</option><option value="GOVERNMENT_SPONSORED">Government sponsored</option></select></label>
-            <label>Residence<select name="profileResidence" [(ngModel)]="profileModel.residence" required><option value="HOSTEL">College hostel</option><option value="NON_HOSTEL">Outside college hostel</option></select></label>
-            <p class="privacy-note">Residence and funding type are student-declared.</p>
-            <button class="primary-button full-button" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save profile' }}</button>
-          </form>
+          <dl class="profile-details">
+            <dt>Full name</dt><dd>{{ student.fullName }}</dd>
+            <dt>Admission number</dt><dd>{{ student.registrationNumber }}</dd>
+            <dt>Email address</dt><dd>{{ student.email || 'Not provided' }}</dd>
+            <dt>Department</dt><dd>{{ student.departmentName }}</dd>
+            <dt>Study level</dt><dd>{{ student.levelDisplayName }}</dd>
+            <dt>Gender</dt><dd>{{ student.gender === 'MALE' ? 'Male' : student.gender === 'FEMALE' ? 'Female' : 'Previous selection' }}</dd>
+            <dt>Residence</dt><dd>{{ student.residence === 'HOSTEL' ? 'College hostel' : 'Outside college hostel' }}</dd>
+            <dt>Funding</dt><dd>{{ student.loanStatus === 'HESLB' ? 'HESLB loan' : student.loanStatus === 'PRIVATE' ? 'Private' : student.loanStatus === 'GOVERNMENT_SPONSORED' ? 'Government sponsored' : 'Previous selection' }}</dd>
+          </dl>
         }
       </section>
     }

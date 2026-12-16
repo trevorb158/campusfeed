@@ -1,0 +1,17 @@
+:host { display: block; }
+.students { max-width: 900px; }
+header, .student-row, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header { flex-wrap: wrap; margin-bottom: 18px; }
+h1, h2, header p, .student-row p { margin: 0; }
+header p, .student-row p, .student-row small { color: var(--muted); }
+.student-row { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.student-row > div { min-width: 0; overflow-wrap: anywhere; }
+.student-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; }
+.actions { justify-content: flex-start; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 12px; }
+@media (max-width: 760px) {
+  form { grid-template-columns: 1fr; }
+  input, select { font-size: 16px; }
+  .student-row button { min-height: 44px; }
+}

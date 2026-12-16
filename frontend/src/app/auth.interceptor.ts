@@ -6,7 +6,7 @@ import { API } from './api-path';
 
 const TOKEN_KEY = 'campusfeed.access-token';
 // Public routes must not carry a token: the API rejects an expired token even on open routes.
-const PUBLIC_PATHS = ['auth/login', 'auth/register', 'meta/'];
+const PUBLIC_PATHS = ['auth/login', 'meta/'];
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (typeof sessionStorage === 'undefined') return next(request);

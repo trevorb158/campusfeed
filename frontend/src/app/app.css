@@ -86,6 +86,9 @@
 .secondary-header { margin-bottom: 32px; }
 .account-section { max-width: 700px; margin: 24px auto; }
 .account-section h1, .page-heading h1 { margin: 0; }
+.profile-details { display: grid; grid-template-columns: minmax(110px, .6fr) minmax(0, 1.4fr); gap: 0 16px; margin: 20px 0 0; }
+.profile-details dt, .profile-details dd { border-bottom: 1px solid var(--border); padding: 10px 0; margin: 0; overflow-wrap: anywhere; }
+.profile-details dt { color: var(--muted); }
 .home-layout { margin-top: 18px; }
 .catalog-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
 .section-heading h2 { margin: 0 0 12px; }

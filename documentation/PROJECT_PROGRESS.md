@@ -1,5 +1,13 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Admission numbers and HOD-managed profiles
+
+- Students sign in using admission numbers; staff use usernames. Local examples are `CF-ICT-L4-H`, `ICTHOD`, `Dean` and `registrar`. Email sign-in remains available for existing accounts.
+- Removed public registration and student profile updates. Students can view their details. A department admin can create and review students belonging to their own department in **Department students**.
+- Flyway V8 adds usernames and a profile review flag. Existing student records remain available for HOD review. Other staff receive a temporary `staff<ID>` username until an administrator assigns one.
+- Verified the backend test suite and isolated MySQL/API checks for sign-in, department boundaries and blocked student edits. The browser preview confirmed HOD student creation, admission-number sign-in and a read-only profile.
+- Restart the backend to apply V8. Run `./scripts/seed-demo-accounts.sh` after migration to create or complete the local sample accounts. Shared passwords are for local testing only.
+
 ## 16 December · Mobile testing
 
 - Checked phone and tablet layouts with a disposable database and a long illustrated announcement. The tested screens had no page-level horizontal overflow.

@@ -19,7 +19,7 @@ type StudyCategory = 'VETA' | 'DIPLOMA' | 'DEGREE';
 type Gender = 'FEMALE' | 'MALE';
 type ResidenceStatus = 'HOSTEL' | 'NON_HOSTEL';
 type LoanStatus = 'PRIVATE' | 'HESLB' | 'GOVERNMENT_SPONSORED';
-type View = 'home' | 'login' | 'register' | 'profile' | 'feed' | 'staff';
+type View = 'home' | 'login' | 'profile' | 'feed' | 'staff';
 type FeedFilter = 'ALL' | 'RECENT' | 'NEWS' | 'ADVERT' | 'SAVED';
 
 interface FeedPage { items: FeedItem[]; hasNext: boolean; }
@@ -41,7 +41,7 @@ interface Account {
 
 interface StudentProfile {
   id: number;
-  email: string;
+  email: string | null;
   fullName: string;
   registrationNumber: string;
   departmentId: number;
@@ -89,6 +89,7 @@ export class App implements OnInit {
   protected readonly view = signal<View>('login');
   protected readonly account = signal<Account | null>(null);
   protected readonly profile = signal<StudentProfile | null>(null);
+  protected readonly profileError = signal('');
   protected readonly departments = signal<Department[]>([]);
   protected readonly levels = signal<StudyLevel[]>([]);
   protected readonly loadingCatalog = signal(true);
@@ -133,7 +134,7 @@ export class App implements OnInit {
     this.search.set('');
     this.view.set('feed');
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!this.feedItems().length && !this.feedLoading()) this.loadFeed();
+    if (!this.feedLoading()) this.loadFeed();
   }
 
   protected loadFeed(more = false): void {
@@ -179,9 +180,14 @@ export class App implements OnInit {
     return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   }
 
-  protected editProfile(): void {
+  protected viewProfile(): void {
     this.clearFeedback();
     this.view.set('profile');
+    this.profileError.set('');
+    this.http.get<StudentProfile>(`${API}/students/me/profile`).subscribe({
+      next: profile => this.profile.set(profile),
+      error: () => this.profileError.set('Could not refresh your profile. Please try again.'),
+    });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -199,6 +205,9 @@ export class App implements OnInit {
     if (account.role === 'STUDENT') {
       this.fetchProfile();
     } else {
+      if (!window.location.hash.startsWith('#/staff/')) {
+        window.history.replaceState(null, '', '#/staff/new');
+      }
       this.view.set('staff');
       this.busy.set(false);
       this.clearFeedback();
@@ -206,27 +215,7 @@ export class App implements OnInit {
     }
   }
 
-  protected loginModel = { email: '', password: '' };
-  protected registrationModel = {
-    email: '',
-    password: '',
-    fullName: '',
-    registrationNumber: '',
-    departmentId: null as number | null,
-    levelCode: '',
-    gender: '' as Gender | '',
-    residence: 'HOSTEL' as ResidenceStatus,
-    loanStatus: '' as LoanStatus | '',
-  };
-  protected profileModel = {
-    fullName: '',
-    departmentId: null as number | null,
-    levelCode: '',
-    gender: '' as Gender | '',
-    residence: 'HOSTEL' as ResidenceStatus,
-    loanStatus: '' as LoanStatus | '',
-  };
-
+  protected loginModel = { identifier: '', password: '' };
   ngOnInit(): void {
     this.loadCatalog();
     if (this.readToken()) this.restoreSession();
@@ -236,7 +225,7 @@ export class App implements OnInit {
     return this.levels().filter((level) => level.category === category);
   }
 
-  protected open(view: 'home' | 'login' | 'register'): void {
+  protected open(view: 'home' | 'login'): void {
     this.clearFeedback();
     this.view.set(view);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -264,59 +253,7 @@ export class App implements OnInit {
   protected signIn(): void {
     this.clearFeedback();
     this.busy.set(true);
-    this.submitLogin(this.loginModel.email, this.loginModel.password);
-  }
-
-  protected register(): void {
-    this.clearFeedback();
-    if (!this.registrationModel.gender || !this.registrationModel.loanStatus) {
-      this.formError.set('Select a gender and funding type.');
-      return;
-    }
-    this.busy.set(true);
-    this.http.post<Account>(`${API}/auth/register`, {
-      ...this.registrationModel,
-      registrationNumber: this.registrationModel.registrationNumber.trim().toUpperCase(),
-    }).subscribe({
-      next: () => {
-        this.submitLogin(this.registrationModel.email, this.registrationModel.password);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.busy.set(false);
-        this.formError.set(this.messageFrom(error, 'Could not create your account. Check the details and try again.'));
-      },
-    });
-  }
-
-  protected updateProfile(): void {
-    this.clearFeedback();
-    if (!this.profileModel.gender || !this.profileModel.loanStatus) {
-      this.formError.set('Select a gender and funding type.');
-      return;
-    }
-    this.busy.set(true);
-    this.http.put<StudentProfile>(`${API}/students/me/profile`, {
-      ...this.profileModel,
-      fullName: this.profileModel.fullName.trim(),
-    }).subscribe({
-      next: (profile) => {
-        this.profile.set(profile);
-        this.profileModel = {
-          fullName: profile.fullName,
-          departmentId: profile.departmentId,
-          levelCode: profile.levelCode,
-          gender: profile.gender === 'MALE' || profile.gender === 'FEMALE' ? profile.gender : '',
-          residence: profile.residence,
-          loanStatus: profile.loanStatus === 'PRIVATE' || profile.loanStatus === 'HESLB' || profile.loanStatus === 'GOVERNMENT_SPONSORED' ? profile.loanStatus : '',
-        };
-        this.formMessage.set('Profile saved. Your residence is student-declared.');
-        this.busy.set(false);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.formError.set(this.messageFrom(error, 'Could not save your profile. Please try again.'));
-        this.busy.set(false);
-      },
-    });
+    this.submitLogin(this.loginModel.identifier, this.loginModel.password);
   }
 
   protected signOut(): void {
@@ -327,18 +264,19 @@ export class App implements OnInit {
     this.savedIds.set([]);
     this.noticeMessage.set('');
     this.view.set('login');
+    window.history.replaceState(null, '', '#auth');
     this.clearFeedback();
   }
 
-  private submitLogin(email: string, password: string): void {
-    this.http.post<AuthTokenResponse>(`${API}/auth/login`, { email, password }).subscribe({
+  private submitLogin(identifier: string, password: string): void {
+    this.http.post<AuthTokenResponse>(`${API}/auth/login`, { identifier, password }).subscribe({
       next: (response) => {
         if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(TOKEN_KEY, response.accessToken);
         this.enterAccount(response.user);
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
-        this.formError.set(this.messageFrom(error, 'Sign in failed. Check your email and password.'));
+        this.formError.set(this.messageFrom(error, 'Sign in failed. Check your sign-in details.'));
       },
     });
   }
@@ -356,15 +294,8 @@ export class App implements OnInit {
     this.http.get<StudentProfile>(`${API}/students/me/profile`).subscribe({
       next: (profile) => {
         this.profile.set(profile);
+        window.history.replaceState(null, '', '#feed');
         this.feedItems.set([]);
-        this.profileModel = {
-          fullName: profile.fullName,
-          departmentId: profile.departmentId,
-          levelCode: profile.levelCode,
-          gender: profile.gender === 'MALE' || profile.gender === 'FEMALE' ? profile.gender : '',
-          residence: profile.residence,
-          loanStatus: profile.loanStatus === 'PRIVATE' || profile.loanStatus === 'HESLB' || profile.loanStatus === 'GOVERNMENT_SPONSORED' ? profile.loanStatus : '',
-        };
         try {
           const saved = JSON.parse(localStorage.getItem(`campusfeed.saved.${profile.id}`) ?? '[]');
           this.savedIds.set(Array.isArray(saved) ? saved.filter((id): id is number => typeof id === 'number') : []);

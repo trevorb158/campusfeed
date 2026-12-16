@@ -36,6 +36,6 @@ public record StudentProfileResponse(
                 account.getGender(),
                 account.getResidence(),
                 account.getLoanStatus(),
-                true);
+                !account.isProfileReviewed());
     }
 }
