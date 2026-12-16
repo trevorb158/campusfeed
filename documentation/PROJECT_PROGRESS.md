@@ -1,5 +1,11 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Mobile testing
+
+- Checked phone and tablet layouts with a disposable database and a long illustrated announcement. The tested screens had no page-level horizontal overflow.
+- Moved the image above long detail text, fixed evaluation selector contrast and enlarged mobile controls. Rechecked the fixes at 320 pixels.
+- See [mobile testing notes](MOBILE_TESTING.md) for widths, results and physical-device checks still needed.
+
 ## 16 December · Announcement details
 
 - The entire announcement row now opens its detail dialog. Save and Copy remain separate actions.

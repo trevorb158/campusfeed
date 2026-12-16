@@ -13,8 +13,8 @@ import { NoticePhoto } from './notice-photo';
         <button type="button" class="secondary-button" (click)="dialog.close()">Close</button>
       </div>
       <h2 id="detail-title">{{ notice().title }}</h2>
-      <p class="detail-body">{{ notice().body }}</p>
       @if (notice().photoPresent) { <app-notice-photo [postId]="notice().id" [alt]="'Image for ' + notice().title" [fullSize]="true" /> }
+      <p class="detail-body">{{ notice().body }}</p>
       @if (notice().expiresAt) { <p class="announcement-meta">Available until {{ notice().expiresAt | date:'d MMM y, HH:mm' }}</p> }
     </dialog>
   `,
