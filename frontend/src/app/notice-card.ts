@@ -10,7 +10,7 @@ import { NoticePhoto } from './notice-photo';
     <article class="announcement-row">
       <div class="announcement-copy">
         <p class="announcement-meta">{{ notice().office || 'College administration' }} · {{ notice().publishedAt | date:'d MMM y, HH:mm' }}</p>
-        <h2><button type="button" class="title-link" (click)="opened.emit(notice())">{{ notice().title }}</button></h2>
+        <h2><button type="button" class="title-link" aria-haspopup="dialog" (click)="opened.emit(notice())">{{ notice().title }}</button></h2>
         <p class="announcement-excerpt">{{ notice().body }}</p>
         <div class="announcement-actions">
           <span>{{ notice().type === 'NEWS' ? 'Announcement' : 'Advert' }}</span>
@@ -19,7 +19,7 @@ import { NoticePhoto } from './notice-photo';
         </div>
       </div>
       @if (notice().photoPresent) {
-        <button class="thumbnail-button" type="button" [attr.aria-label]="'Open ' + notice().title" (click)="opened.emit(notice())">
+        <button class="thumbnail-button" type="button" aria-haspopup="dialog" [attr.aria-label]="'Open ' + notice().title" (click)="opened.emit(notice())">
           <app-notice-photo [postId]="notice().id" alt="" [thumbnail]="true" />
         </button>
       }

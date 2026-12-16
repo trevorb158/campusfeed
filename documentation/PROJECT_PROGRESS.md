@@ -1,5 +1,10 @@
 # CampusFeed — Project Progress and Build Notes
 
+## 16 December · Announcement details
+
+- The entire announcement row now opens its detail dialog. Save and Copy remain separate actions.
+- The dialog displays the complete text and attached image, with a link to open the full image in a new tab. The close control stays visible while reading long announcements.
+
 ## 16 December · Announcement workspace redesign
 
 - Replaced decorative gradients, serif headings and repeated labels with flat surfaces, a locally bundled Noto Sans font and a green action colour. Shared colour, spacing and type tokens live in `frontend/src/styles.scss`.
